@@ -18,8 +18,8 @@
     "glow": false
   },
   "song": {
-    "source": "file",
-    "link": "",
+    "source": "link",
+    "link": "https://open.spotify.com/track/3ByntaMiTCqhf58nxCpFKg?si=hkDaSRveSt-JX5u2XyjEMg&utm_source=copy-link",
     "file": "media/song-mx6lc7ez.flac",
     "cover": "media/cover-mx6jmfa4.jpg",
     "title": "Tom's Place",
@@ -47,5 +47,5 @@
       "icon": "discord"
     }
   ],
-  "updated": "2026-12-02T20:49:43.605Z"
+  "updated": "2026-12-02T20:54:28.330Z"
 }
