@@ -614,7 +614,7 @@ function embedFor(link, accent){
   let m;
   if (h === 'open.spotify.com' || h === 'play.spotify.com') {
     if ((m = p.match(/^\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/)))
-      return { platform: 'Spotify', src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`, height: 152 };
+      return { platform: 'Spotify', src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`, height: /^(track|episode)$/.test(m[1]) ? 80 : 152 };
   }
   if (h === 'deezer.com' || h.endsWith('.deezer.com')) {
     if ((m = p.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(track|album|playlist|artist)\/(\d+)/)))
