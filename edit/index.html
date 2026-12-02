@@ -44,7 +44,23 @@ textarea{resize:vertical;min-height:64px}
 .val{float:right;color:var(--text)}
 
 .cov{width:56px;height:56px;border-radius:10px;flex:none;background:#1c1c26 center/cover no-repeat;border:2px solid var(--line);display:grid;place-items:center;font-size:22px;color:var(--muted)}
-.pfp{width:72px;height:72px;border-radius:50%;flex:none;background:#1c1c26 center/cover no-repeat;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:24px;color:var(--muted)}
+.pfp-wrap{--ring-w:4px;--ring-bg:#7c5cff;--ring-glow:transparent;position:relative;isolation:isolate;width:72px;height:72px;flex:none;margin:6px}
+.pfp-wrap::before{content:"";position:absolute;inset:calc(-1 * var(--ring-w));border-radius:50%;z-index:-1;background:var(--ring-bg)}
+.pfp-wrap.spin::before{animation:spin 6s linear infinite}
+.pfp-wrap.glow::before{box-shadow:0 0 16px 1px var(--ring-glow)}
+.pfp-wrap.no-ring::before{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pfp{width:72px;height:72px;border-radius:50%;background:#1c1c26 center/cover no-repeat;border:2px solid #0b0b10;display:grid;place-items:center;font-weight:800;font-size:24px;color:var(--muted)}
+.sub{font-size:13px;font-weight:700;color:var(--text);margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.colors{display:flex;gap:10px}
+.colors input{width:56px;flex:none}
+.checks{display:flex;gap:22px;margin:4px 0 6px}
+.seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);font:600 13px inherit;font-family:inherit;padding:9px 6px;border-radius:8px;cursor:pointer}
+.seg button.on{background:#262634;color:var(--text)}
+.embed-prev{border-radius:12px;overflow:hidden;line-height:0;margin:4px 0 6px;background:#000}
+.embed-prev iframe{display:block;width:100%;border:0}
+.embed-prev.video iframe{aspect-ratio:16/9;height:auto}
 
 .lrow{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#111118}
 .lrow .r1,.lrow .r2{display:flex;gap:8px;align-items:center}
@@ -112,12 +128,31 @@ textarea{resize:vertical;min-height:64px}
     <section class="card">
       <h2>Profile</h2>
       <div class="row">
-        <div class="pfp" id="pfpPreview"></div>
+        <div class="pfp-wrap" id="pfpWrap"><div class="pfp" id="pfpPreview"></div></div>
         <label class="btn" style="margin:0">Change photo<input type="file" id="pfpFile" accept="image/*"></label>
         <button class="btn ghost" id="pfpRemove">Remove</button>
       </div>
       <label>Name<input id="fName" maxlength="60"></label>
       <label>Bio<textarea id="fBio" rows="2" maxlength="300"></textarea></label>
+
+      <div class="sub">Photo border</div>
+      <label>Style<select id="fRingStyle">
+        <option value="gradient">Gradient</option>
+        <option value="solid">Solid color</option>
+        <option value="none">No border</option>
+      </select></label>
+      <div id="ringOpts">
+        <label>Colors<div class="colors">
+          <input type="color" id="fRingC1" aria-label="Border color 1">
+          <input type="color" id="fRingC2" aria-label="Border color 2">
+          <input type="color" id="fRingC3" aria-label="Border color 3">
+        </div></label>
+        <label>Thickness <span class="val" id="ringWLabel"></span><input id="fRingW" type="range" min="1" max="12" step="1"></label>
+        <div class="checks">
+          <label class="check" id="ringSpinRow"><input type="checkbox" id="fRingSpin"> Spin</label>
+          <label class="check"><input type="checkbox" id="fRingGlow"> Glow</label>
+        </div>
+      </div>
     </section>
 
     <section class="card">
@@ -128,6 +163,16 @@ textarea{resize:vertical;min-height:64px}
 
     <section class="card">
       <h2>Song</h2>
+      <div class="seg" role="tablist">
+        <button id="srcFile" role="tab">Upload a file</button>
+        <button id="srcLink" role="tab">Link from a music app</button>
+      </div>
+      <div id="linkFields" hidden>
+        <label>Song link<input id="fLink" placeholder="Paste a Spotify, Deezer, YouTube or SoundCloud link" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <p class="hint" id="linkHint">Your site shows that app's own player. Fades, clip and volume only work with uploaded files. Spotify and Deezer usually play a 30-second preview for visitors who aren't logged in.</p>
+        <div class="embed-prev" id="linkPreview" hidden></div>
+      </div>
+      <div id="fileFields">
       <div class="row">
         <span class="grow muted" id="songName">No song</span>
         <label class="btn" style="margin:0">Choose song<input type="file" id="songFile" accept="audio/*,.flac,.mp3,.m4a,.aac,.wav,.ogg,.opus"></label>
@@ -151,6 +196,7 @@ textarea{resize:vertical;min-height:64px}
         <label class="check" id="trimRow" hidden><input type="checkbox" id="fTrim" checked> Upload only the clip (smaller, still lossless)</label>
         <p class="hint" id="songHint"></p>
         <button class="btn" id="songPreview">▶ Play clip</button>
+      </div>
       </div>
     </section>
 
@@ -196,7 +242,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const DEFAULT_CONFIG = {
   name: '', bio: '', accent: '#7c5cff',
   avatar: '', background: '', backgroundType: '', backgroundDim: 0.45,
-  song: { file: '', cover: '', title: '', artist: '', volume: 0.5, start: 0, end: 0, fadeIn: 0, fadeOut: 0 },
+  ring: null,
+  song: { source: 'file', link: '', file: '', cover: '', title: '', artist: '', volume: 0.5, start: 0, end: 0, fadeIn: 0, fadeOut: 0 },
   links: []
 };
 const ICON_OPTIONS = [
@@ -342,6 +389,8 @@ $('disconnect').addEventListener('click', () => {
 function normalize(cfg){
   const c = Object.assign(clone(DEFAULT_CONFIG), cfg || {});
   c.song = Object.assign(clone(DEFAULT_CONFIG.song), (cfg && cfg.song) || {});
+  c.ring = Object.assign({ style: 'gradient', colors: [/^#[0-9a-f]{6}$/i.test(c.accent) ? c.accent : '#7c5cff', '#ff3d81', '#00d0ff'], width: 4, spin: true, glow: false }, (cfg && cfg.ring) || {});
+  c.ring.colors = (c.ring.colors || []).concat(['#ff3d81', '#00d0ff', '#7c5cff']).slice(0, 3);
   c.links = Array.isArray(c.links) ? c.links.map(l => {
     const o = { label: l.label || '', icon: l.icon || 'link' };
     if (l.copy != null && l.copy !== '') o.copy = String(l.copy); else o.url = l.url || '';
@@ -363,6 +412,12 @@ function fill(){
   $('fVolume').value = draft.song.volume ?? 0.5;
   $('fDim').value = draft.backgroundDim ?? 0.45;
   $('fAccent').value = /^#[0-9a-f]{6}$/i.test(draft.accent) ? draft.accent : '#7c5cff';
+  $('fRingStyle').value = draft.ring.style;
+  $('fRingC1').value = draft.ring.colors[0]; $('fRingC2').value = draft.ring.colors[1]; $('fRingC3').value = draft.ring.colors[2];
+  $('fRingW').value = draft.ring.width;
+  $('fRingSpin').checked = draft.ring.spin !== false;
+  $('fRingGlow').checked = !!draft.ring.glow;
+  $('fLink').value = draft.song.link || '';
   renderPfp(); renderLinks(); renderSong(); renderBg();
 }
 function bind(id, set){ $(id).addEventListener('input', e => { set(e.target.value); changed(); }); }
@@ -398,7 +453,28 @@ function renderPfp(){
   if (draft.avatar) { el.style.backgroundImage = `url("${media(draft.avatar)}")`; el.textContent = ''; }
   else { el.style.backgroundImage = ''; el.textContent = (draft.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
   $('pfpRemove').hidden = !draft.avatar;
+  renderRing();
 }
+for (const [id, i] of [['fRingC1', 0], ['fRingC2', 1], ['fRingC3', 2]])
+  $(id).addEventListener('input', e => { draft.ring.colors[i] = e.target.value; renderPfp(); changed(); });
+$('fRingStyle').addEventListener('change', e => { draft.ring.style = e.target.value; renderPfp(); changed(); });
+$('fRingW').addEventListener('input', e => { draft.ring.width = +e.target.value; renderPfp(); changed(); });
+$('fRingSpin').addEventListener('change', e => { draft.ring.spin = e.target.checked; renderPfp(); changed(); });
+$('fRingGlow').addEventListener('change', e => { draft.ring.glow = e.target.checked; renderPfp(); changed(); });
+function renderRing(){
+  const r = draft.ring, w = $('pfpWrap'), c = r.colors;
+  w.classList.toggle('no-ring', r.style === 'none');
+  w.classList.toggle('spin', r.style === 'gradient' && r.spin !== false);
+  w.classList.toggle('glow', !!r.glow && r.style !== 'none');
+  w.style.setProperty('--ring-w', (r.width || 4) + 'px');
+  w.style.setProperty('--ring-bg', r.style === 'solid' ? c[0] : `conic-gradient(${c[0]},${c[1]},${c[2]},${c[0]})`);
+  w.style.setProperty('--ring-glow', c[0]);
+  $('ringOpts').hidden = r.style === 'none';
+  $('fRingC2').hidden = $('fRingC3').hidden = r.style !== 'gradient';
+  $('ringSpinRow').hidden = r.style !== 'gradient';
+  $('ringWLabel').textContent = (r.width || 4) + ' px';
+}
+
 $('pfpFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
@@ -506,7 +582,69 @@ function fixUrl(u){
 
 /* ---- song ---- */
 const clipAudio = $('clipAudio');
+$('srcFile').addEventListener('click', () => { draft.song.source = 'file'; renderSong(); changed(); });
+$('srcLink').addEventListener('click', () => { stopClip(); draft.song.source = 'link'; renderSong(); changed(); });
+$('fLink').addEventListener('input', e => { draft.song.link = e.target.value.trim(); renderLink(); changed(); });
+function renderLink(){
+  const link = draft.song.link, emb = embedFor(link, draft.accent), hint = $('linkHint'), box = $('linkPreview');
+  hint.className = 'hint';
+  if (!link) hint.textContent = 'Your site shows that app\'s own player. Fades, clip and volume only work with uploaded files. Spotify and Deezer usually play a 30-second preview for visitors who aren\'t logged in.';
+  else if (emb) hint.textContent = emb.platform + ' ✓ This is what visitors will see:';
+  else {
+    hint.classList.add('warn');
+    hint.textContent = /spotify\.link|deezer\.page\.link|link\.deezer\.com|dzr\.page\.link/i.test(link)
+      ? 'That\'s a short share link. Open it in your browser, then copy the full link from the address bar and paste that.'
+      : 'That doesn\'t look like a Spotify, Deezer, YouTube or SoundCloud song link.';
+  }
+  if (emb) {
+    if (box.dataset.src !== emb.src) {
+      const f = document.createElement('iframe');
+      f.src = emb.src; f.loading = 'lazy'; f.title = emb.platform + ' player';
+      f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      if (emb.height) f.height = emb.height;
+      box.replaceChildren(f); box.dataset.src = emb.src;
+    }
+    box.classList.toggle('video', !!emb.video); box.hidden = false;
+  } else { box.hidden = true; box.replaceChildren(); delete box.dataset.src; }
+}
+// Same as embedFor() on the site: link -> the service's embeddable player.
+function embedFor(link, accent){
+  let u; try { u = new URL(String(link || '').trim()); } catch { return null; }
+  const h = u.hostname.replace(/^(www|m)\./, '').toLowerCase(), p = u.pathname;
+  let m;
+  if (h === 'open.spotify.com' || h === 'play.spotify.com') {
+    if ((m = p.match(/^\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/)))
+      return { platform: 'Spotify', src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`, height: 152 };
+  }
+  if (h === 'deezer.com' || h.endsWith('.deezer.com')) {
+    if ((m = p.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(track|album|playlist|artist)\/(\d+)/)))
+      return { platform: 'Deezer', src: `https://widget.deezer.com/widget/dark/${m[1]}/${m[2]}?tracklist=false`, height: 152 };
+  }
+  if (['youtube.com', 'music.youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(h)) {
+    const id = h === 'youtu.be' ? p.slice(1).split('/')[0] : (u.searchParams.get('v') || (p.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/) || [])[1]);
+    const t = u.searchParams.get('t') || u.searchParams.get('start') || '';
+    const tm = String(t).match(/^(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?$/);
+    const start = tm ? (+tm[1] || 0) * 3600 + (+tm[2] || 0) * 60 + (+tm[3] || 0) : 0;
+    if (id && /^[\w-]{11}$/.test(id))
+      return { platform: 'YouTube', video: true, src: `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1${start ? '&start=' + start : ''}` };
+    const list = u.searchParams.get('list');
+    if (list) return { platform: 'YouTube', video: true, src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}` };
+  }
+  if (h === 'soundcloud.com' || h === 'on.soundcloud.com') {
+    if (p.split('/').filter(Boolean).length >= 1) {
+      const target = h === 'on.soundcloud.com' ? u.href : 'https://soundcloud.com' + p;
+      const color = /^#[0-9a-f]{6}$/i.test(accent || '') ? accent.slice(1) : 'ff5500';
+      return { platform: 'SoundCloud', height: 166, src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(target)}&color=%23${color}&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false` };
+    }
+  }
+  return null;
+}
+
 function renderSong(){
+  const isLink = draft.song.source === 'link';
+  $('srcFile').classList.toggle('on', !isLink); $('srcLink').classList.toggle('on', isLink);
+  $('linkFields').hidden = !isLink; $('fileFields').hidden = isLink;
+  if (isLink) renderLink();
   const has = !!draft.song.file;
   $('songFields').hidden = !has;
   $('songRemove').hidden = !has;
@@ -520,10 +658,24 @@ function renderSong(){
   $('coverRemove').hidden = !draft.song.cover;
   songHint();
 }
+// Length of the current song file, so Start/End can be checked against it.
+let songLen = null, songLenFor = null;
+function measureSong(){
+  const f = draft.song.file;
+  if (!f || f === songLenFor) return;
+  songLenFor = f; songLen = null;
+  const a = new Audio(); a.preload = 'metadata';
+  a.onloadedmetadata = () => { if (songLenFor === f) { songLen = a.duration; songHint(); } };
+  a.src = media(f);
+}
 function songHint(){
   const h = $('songHint'); h.className = 'hint'; let t = '';
   const s = draft.song;
-  if (s.end && s.end <= s.start) t = 'End must be after Start, or leave End empty to play to the end.';
+  measureSong();
+  const L = isFinite(songLen) ? songLen : null;
+  if (L && s.start >= L - 0.5) { h.classList.add('warn'); t = `This file is only ${fmtTime(Math.round(L))} long, so Start at ${fmtTime(s.start)} is past its end. Start and End count from the beginning of this file${pending.song ? '' : ', which may already be a clip'}.`; }
+  else if (s.end && s.end <= s.start) t = 'End must be after Start, or leave End empty to play to the end.';
+  else if (L && s.end > L + 0.5) { h.classList.add('warn'); t = `This file is ${fmtTime(Math.round(L))} long, so it will stop there, before End at ${fmtTime(s.end)}.`; }
   else if (pending.song && s.file === pending.song.url) {
     const big = pending.song.blob.size > 15 * 1048576;
     const clipped = s.start > 0 || s.end > 0;
@@ -531,6 +683,7 @@ function songHint(){
     else if (clipped && $('fTrim').checked) t = 'Only the part between Start and End gets uploaded.';
   }
   if (!t && (s.volume ?? 0.5) <= 0.03) t = 'Very quiet: at ' + Math.round(s.volume * 100) + '% some laptop speakers may not be audible. Visitors can turn it up.';
+  if (!t && L) t = 'Song length: ' + fmtTime(Math.round(L)) + '.';
   h.textContent = t;
 }
 $('fTrim').addEventListener('change', () => { songHint(); changed(); });
@@ -787,6 +940,11 @@ async function publish(){
   try {
     const out = cleaned(draft);
     const stamp = Date.now().toString(36);
+    if (out.song.source === 'link') {
+      // A linked song replaces the player; keep the old file settings for switching back.
+      if (/^blob:/.test(out.song.file)) out.song.file = saved.song.file;
+      if (/^blob:/.test(out.song.cover)) out.song.cover = saved.song.cover;
+    }
     const uploads = [];
 
     if (pending.avatar && out.avatar === pending.avatar.url) {
@@ -797,6 +955,8 @@ async function publish(){
       out.background = `media/bg-${stamp}.${pending.background.ext}`;
       uploads.push({ path: out.background, blob: pending.background.blob });
     }
+    if (out.song.source === 'link' && out.song.link && !embedFor(out.song.link, out.accent))
+      throw new Error('The song link isn\'t one the site can play. Paste a full Spotify, Deezer, YouTube or SoundCloud link.');
     if (pending.cover && out.song.cover === pending.cover.url) {
       out.song.cover = `media/cover-${stamp}.${pending.cover.ext}`;
       uploads.push({ path: out.song.cover, blob: pending.cover.blob });

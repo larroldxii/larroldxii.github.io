@@ -53,10 +53,14 @@ main{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex
   opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s ease}
 body.ready .card{opacity:1;transform:none}
 
-.avatar{width:104px;height:104px;margin:0 auto 16px;position:relative;isolation:isolate}
-.avatar::before{content:"";position:absolute;inset:-4px;border-radius:50%;z-index:-1;
-  background:conic-gradient(var(--accent),#ff3d81,#00d0ff,var(--accent));animation:spin 6s linear infinite}
-.avatar img,.avatar .initials{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:3px solid #0b0b10;background:#14141c}
+.avatar{--ring-w:4px;--ring-bg:conic-gradient(var(--accent),#ff3d81,#00d0ff,var(--accent));--ring-glow:transparent;
+  width:104px;height:104px;margin:0 auto 16px;position:relative;isolation:isolate}
+.avatar::before{content:"";position:absolute;inset:calc(-1 * var(--ring-w));border-radius:50%;z-index:-1;background:var(--ring-bg)}
+.avatar.spin::before{animation:spin 6s linear infinite}
+.avatar.glow::before{box-shadow:0 0 22px 2px var(--ring-glow)}
+.avatar.no-ring::before{display:none}
+.avatar img,.avatar .initials{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#14141c}
+.avatar:not(.no-ring) img,.avatar:not(.no-ring) .initials{border:3px solid #0b0b10}
 .avatar .initials{display:grid;place-items:center;font-size:34px;font-weight:800}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -88,6 +92,12 @@ h1{font-size:26px;font-weight:750;letter-spacing:-.01em;text-shadow:0 0 28px col
 .vrow{display:flex;align-items:center;gap:6px;margin-top:2px;color:var(--muted)}
 .vrow svg{width:14px;height:14px;flex:none}
 .vol{flex:1;min-width:0;height:16px;accent-color:var(--accent)}
+
+/* ---------- linked song (Spotify, Deezer, YouTube, SoundCloud) ---------- */
+.embed{margin-bottom:14px;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.28);line-height:0}
+.embed.hidden{display:none}
+.embed iframe{display:block;width:100%;border:0}
+.embed.video iframe{aspect-ratio:16/9;height:auto}
 
 /* ---------- links ---------- */
 .links{display:flex;flex-direction:column;gap:12px}
@@ -136,6 +146,8 @@ h1{font-size:26px;font-weight:750;letter-spacing:-.01em;text-shadow:0 0 28px col
       <div class="mctl"><button class="pbtn" id="playBtn" aria-label="Play music"></button></div>
     </div>
 
+    <div class="embed hidden" id="embed"></div>
+
     <nav class="links" id="links"></nav>
   </section>
 </main>
@@ -147,7 +159,8 @@ h1{font-size:26px;font-weight:750;letter-spacing:-.01em;text-shadow:0 0 28px col
 const DEFAULTS = {
   name: "", bio: "", accent: "#7c5cff",
   avatar: "", background: "", backgroundDim: 0.45,
-  song: { file: "", cover: "", title: "", artist: "", volume: 0.5, start: 0, end: 0, fadeIn: 0, fadeOut: 0 },
+  ring: null,   // { style: "gradient" | "solid" | "none", colors: [3 colors], width: px, spin: bool, glow: bool }
+  song: { source: "file", link: "", file: "", cover: "", title: "", artist: "", volume: 0.5, start: 0, end: 0, fadeIn: 0, fadeOut: 0 },
   links: []
 };
 const ICONS = {
@@ -187,6 +200,17 @@ function render(cfg){
     $('favicon').href = c.avatar;
   } else showInitials();
 
+  // photo border
+  const ring = Object.assign({ style: 'gradient', colors: [c.accent || DEFAULTS.accent, '#ff3d81', '#00d0ff'], width: 4, spin: true, glow: false }, c.ring || {});
+  const cols = (ring.colors || []).concat(['#ff3d81', '#00d0ff']).slice(0, 3);
+  const av = $('avatar');
+  av.classList.toggle('no-ring', ring.style === 'none' || !(+ring.width > 0));
+  av.classList.toggle('spin', ring.style === 'gradient' && ring.spin !== false);
+  av.classList.toggle('glow', !!ring.glow);
+  av.style.setProperty('--ring-w', Math.max(0, Math.min(16, +ring.width || 0)) + 'px');
+  av.style.setProperty('--ring-bg', ring.style === 'solid' ? cols[0] : `conic-gradient(${cols[0]},${cols[1]},${cols[2]},${cols[0]})`);
+  av.style.setProperty('--ring-glow', cols[0]);
+
   // background image / gif / video
   $('bg').querySelectorAll('img,video').forEach(e => e.remove());
   $('bg').classList.remove('has-media');
@@ -224,8 +248,59 @@ function render(cfg){
     $('links').appendChild(el);
   }
 
-  Music.load(c.song);
+  // song: an uploaded file plays in the mini player; a link shows that service's own player
+  const emb = c.song.source === 'link' ? embedFor(c.song.link, c.accent) : null;
+  const box = $('embed');
+  if (emb) {
+    Music.load({});
+    if (box.dataset.src !== emb.src) {
+      const f = document.createElement('iframe');
+      f.src = emb.src; f.title = emb.platform + ' player'; f.loading = 'lazy';
+      f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      if (emb.height) f.height = emb.height;
+      box.replaceChildren(f); box.dataset.src = emb.src;
+    }
+    box.classList.toggle('video', !!emb.video);
+    box.classList.remove('hidden');
+  } else {
+    box.classList.add('hidden'); box.replaceChildren(); delete box.dataset.src;
+    Music.load(c.song.source === 'link' ? {} : c.song);
+  }
   document.body.classList.add('ready');
+}
+
+// Turns a Spotify / Deezer / YouTube / SoundCloud link into that service's embeddable player.
+function embedFor(link, accent){
+  let u; try { u = new URL(String(link || '').trim()); } catch { return null; }
+  const h = u.hostname.replace(/^(www|m)\./, '').toLowerCase(), p = u.pathname;
+  let m;
+  if (h === 'open.spotify.com' || h === 'play.spotify.com') {
+    if ((m = p.match(/^\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/)))
+      return { platform: 'Spotify', src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`, height: 152 };
+  }
+  if (h === 'deezer.com' || h.endsWith('.deezer.com')) {
+    if ((m = p.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(track|album|playlist|artist)\/(\d+)/)))
+      return { platform: 'Deezer', src: `https://widget.deezer.com/widget/dark/${m[1]}/${m[2]}?tracklist=false`, height: 152 };
+  }
+  if (['youtube.com', 'music.youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(h)) {
+    const id = h === 'youtu.be' ? p.slice(1).split('/')[0] : (u.searchParams.get('v') || (p.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/) || [])[1]);
+    const t = u.searchParams.get('t') || u.searchParams.get('start') || '';
+    const tm = String(t).match(/^(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?$/);
+    const start = tm ? (+tm[1] || 0) * 3600 + (+tm[2] || 0) * 60 + (+tm[3] || 0) : 0;
+    if (id && /^[\w-]{11}$/.test(id))
+      return { platform: 'YouTube', video: true, src: `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1${start ? '&start=' + start : ''}` };
+    const list = u.searchParams.get('list');
+    if (list) return { platform: 'YouTube', video: true, src: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}` };
+  }
+  if (h === 'soundcloud.com' || h === 'on.soundcloud.com') {
+    if (p.split('/').filter(Boolean).length >= 1) {
+      const target = h === 'on.soundcloud.com' ? u.href : 'https://soundcloud.com' + p;
+      const color = /^#[0-9a-f]{6}$/i.test(accent || '') ? accent.slice(1) : 'ff5500';
+      return { platform: 'SoundCloud', height: 166, src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(target)}&color=%23${color}&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false` };
+    }
+  }
+  return null;
 }
 
 function toast(msg){
@@ -245,7 +320,10 @@ const Music = (() => {
   const audio = $('bgm'), mini = $('mini'), playBtn = $('playBtn'), vol = $('vol'), prog = $('prog'), fill = $('progFill');
   let song = {}, has = false, ctx = null, envGain = null, master = null, wa = false, timer = null;
 
-  const start = () => Math.max(0, +song.start || 0);
+  const start = () => {
+    const s = Math.max(0, +song.start || 0);
+    return isFinite(audio.duration) && s >= audio.duration - 0.5 ? 0 : s;   // ignore a start past the end of the file
+  };
   const end = () => {
     const d = isFinite(audio.duration) ? audio.duration : Infinity;
     const e = +song.end || 0;
