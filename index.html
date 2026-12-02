@@ -3,56 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-<script>
-/* =========================================================
-   EDIT THIS PART: your name, links, song and colors
-   ========================================================= */
-const CONFIG = {
-  name: "L4RXI Labs",
-  bio: "Custom iPod Classic mods & USB-C boards",
-
-  // Upload these files next to index.html (file names are case-sensitive).
-  // Set to "" to skip: no avatar shows your initials, no song hides the player.
-  avatar: "avatar.jpg",
-  background: "",             // optional: "bg.jpg", "bg.gif" or "bg.mp4"
-
-  song: {
-    file: "song.flac",
-    title: "Tom's Place",
-    artist: "CASTLEBEAT",
-    volume: 0.01,             // 0 to 1
-    start: 0                  // seconds to skip ahead (e.g. 30 to start at the drop)
-  },
-
-  accent: "#7c5cff",          // main glow color
-  enterText: "click to enter",
-
-  // icon: "shop", "link", "mail", or any brand name from simpleicons.org
-  //       (spotify, discord, instagram, tiktok, youtube, ebay, github, soundcloud...)
-  // Use  copy: "text"  instead of url to copy text on tap (e.g. a Discord username).
-  links: [
-    { label: "Shop",    url: "https://www.l4rxilabs.xyz/",        icon: "shop" },
-    { label: "Spotify", url: "https://open.spotify.com/user/YOUR_ID", icon: "spotify" },
-    { label: "Discord", url: "https://discord.com/users/277935793836785665",        icon: "discord" },
-    // { label: "Discord",   copy: "larroldxii",                    icon: "discord" },
-    // { label: "Instagram", url: "https://instagram.com/pinharrisonlarrold",        icon: "instagram" },
-    // { label: "TikTok",    url: "https://tiktok.com/@pinharrisonlarrold",          icon: "tiktok" },
-    // { label: "eBay",      url: "https://www.ebay.com/str/l4rximods",         icon: "ebay" },
-    // { label: "Email",     url: "l4rxilabs@gmail.com",           icon: "mail" },
-  ]
-};
-/* ========================================================= */
-</script>
-
+<!-- Your name, links, song and background live in config.json.
+     Edit them at /edit (the editor page) instead of changing this file. -->
 <title>L4RXI Labs</title>
-<!-- Text shown in link previews when you share your URL (Discord, iMessage, etc.) -->
-<meta name="description" content="Custom iPod Classic mods & USB-C boards">
+<meta name="description" content="Custom iPod Classic mods &amp; USB-C boards">
 <meta property="og:title" content="L4RXI Labs">
-<meta property="og:description" content="Custom iPod Classic mods & USB-C boards">
+<meta property="og:description" content="Custom iPod Classic mods &amp; USB-C boards">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#07070b">
-<link rel="icon" href="avatar.jpg">
+<link rel="icon" id="favicon" href="data:,">
 
 <style>
 :root{
@@ -62,6 +21,7 @@ const CONFIG = {
   --line:rgba(255,255,255,.12);
   --text:#f4f4f7;
   --muted:#a3a3b2;
+  --bg-dim:.45;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
@@ -74,7 +34,7 @@ body{
 
 /* ---------- background ---------- */
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden}
-.bg img,.bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.45) saturate(1.1)}
+.bg img,.bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(var(--bg-dim)) saturate(1.1)}
 .bg.has-media .blob{display:none}
 .blob{position:absolute;border-radius:50%;filter:blur(80px);animation:drift 22s ease-in-out infinite alternate}
 .blob.a{width:60vmax;height:60vmax;background:var(--accent);top:-22vmax;left:-18vmax;opacity:.55}
@@ -88,7 +48,8 @@ body{
 #enter{position:fixed;inset:0;z-index:50;width:100%;display:grid;place-items:center;
   background:#000;color:var(--text);border:0;font:inherit;cursor:pointer;
   transition:opacity .8s ease,visibility .8s}
-#enter span{font-size:clamp(14px,3.6vw,18px);letter-spacing:.35em;text-transform:lowercase;animation:pulse 2s ease-in-out infinite}
+#enter span{font-size:clamp(14px,3.6vw,18px);letter-spacing:.35em;text-transform:lowercase;opacity:0;transition:opacity .4s}
+#enter.ready span{opacity:1;animation:pulse 2s ease-in-out infinite}
 #enter.gone{opacity:0;visibility:hidden}
 @keyframes pulse{50%{opacity:.3}}
 
@@ -109,7 +70,7 @@ body.entered .card{opacity:1;transform:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 h1{font-size:26px;font-weight:750;letter-spacing:-.01em;text-shadow:0 0 28px color-mix(in srgb,var(--accent) 55%,transparent)}
-.bio{color:var(--muted);font-size:15px;line-height:1.45;margin:6px 0 24px}
+.bio{color:var(--muted);font-size:15px;line-height:1.45;margin:6px 0 24px;white-space:pre-line}
 
 /* ---------- links ---------- */
 .links{display:flex;flex-direction:column;gap:12px}
@@ -156,7 +117,7 @@ body.entered .player{opacity:1;transform:translate(-50%,0)}
 </head>
 <body>
 
-<button id="enter" aria-label="Enter site"><span id="enterText">click to enter</span></button>
+<button id="enter" aria-label="Enter site" disabled><span id="enterText"></span></button>
 
 <div class="bg" id="bg"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div></div>
 <div class="grain"></div>
@@ -178,9 +139,15 @@ body.entered .player{opacity:1;transform:translate(-50%,0)}
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<audio id="bgm" loop preload="auto"></audio>
+<audio id="bgm" preload="auto"></audio>
 
 <script>
+const DEFAULTS = {
+  name: "", bio: "", enterText: "click to enter", accent: "#7c5cff",
+  avatar: "", background: "", backgroundDim: 0.45,
+  song: { file: "", title: "", artist: "", volume: 0.5, start: 0, end: 0, fadeIn: 0, fadeOut: 0 },
+  links: []
+};
 const ICONS = {
   shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
@@ -191,41 +158,76 @@ const ICONS = {
   pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
 };
 const $ = id => document.getElementById(id);
+const safeUrl = u => /^(https?:|mailto:|tel:)/i.test(String(u || '').trim());
+let CONFIG = null;
 
-/* ---- text & colors ---- */
-document.documentElement.style.setProperty('--accent', CONFIG.accent || '#7c5cff');
-document.title = CONFIG.name;
-$('name').textContent = CONFIG.name;
-$('bio').textContent = CONFIG.bio || '';
-$('enterText').textContent = CONFIG.enterText || 'click to enter';
+/* ================= page ================= */
+function render(cfg){
+  CONFIG = Object.assign({}, DEFAULTS, cfg, { song: Object.assign({}, DEFAULTS.song, cfg.song || {}) });
+  const c = CONFIG;
+  document.documentElement.style.setProperty('--accent', c.accent || DEFAULTS.accent);
+  document.documentElement.style.setProperty('--bg-dim', c.backgroundDim ?? DEFAULTS.backgroundDim);
+  if (c.name) document.title = c.name;
+  $('name').textContent = c.name;
+  $('bio').textContent = c.bio || '';
+  $('enterText').textContent = c.enterText || DEFAULTS.enterText;
 
-/* ---- avatar (falls back to initials) ---- */
-function showInitials(){
-  const d = document.createElement('div');
-  d.className = 'initials';
-  d.textContent = CONFIG.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  $('avatar').replaceChildren(d);
+  // avatar (falls back to initials)
+  const showInitials = () => {
+    const d = document.createElement('div');
+    d.className = 'initials';
+    d.textContent = (c.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    $('avatar').replaceChildren(d);
+  };
+  if (c.avatar) {
+    const img = new Image();
+    img.alt = c.name; img.onerror = showInitials; img.src = c.avatar;
+    $('avatar').replaceChildren(img);
+    $('favicon').href = c.avatar;
+  } else showInitials();
+
+  // background image / gif / video
+  $('bg').querySelectorAll('img,video').forEach(e => e.remove());
+  $('bg').classList.remove('has-media');
+  if (c.background) {
+    const isVid = /\.(mp4|webm|mov)(\?|#|$)/i.test(c.background) || c.backgroundType === 'video';
+    const el = document.createElement(isVid ? 'video' : 'img');
+    if (isVid) { el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.setAttribute('playsinline', ''); }
+    el.addEventListener(isVid ? 'loadeddata' : 'load', () => $('bg').classList.add('has-media'));
+    el.addEventListener('error', () => el.remove());
+    el.src = c.background;
+    $('bg').prepend(el);
+  }
+
+  // links
+  $('links').replaceChildren();
+  for (const l of c.links || []) {
+    const isCopy = l.copy != null && l.copy !== '';
+    if (!isCopy && !safeUrl(l.url)) continue;
+    const el = document.createElement(isCopy ? 'button' : 'a');
+    el.className = 'link';
+    if (isCopy) { el.type = 'button'; el.addEventListener('click', () => copyText(l.copy)); }
+    else { el.href = l.url.trim(); if (!/^(mailto|tel):/i.test(l.url)) { el.target = '_blank'; el.rel = 'noopener noreferrer'; } }
+    const ic = document.createElement('span'); ic.className = 'ic';
+    const key = (l.icon || 'link').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (ICONS[key]) ic.innerHTML = ICONS[key];
+    else {
+      const img = new Image(); img.alt = '';
+      img.onerror = () => { ic.innerHTML = ICONS.link; };
+      img.src = 'https://cdn.simpleicons.org/' + key + '/ffffff';
+      ic.appendChild(img);
+    }
+    const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = l.label || '';
+    const end = document.createElement('span'); end.className = 'end'; end.innerHTML = isCopy ? ICONS.copy : ICONS.arrow;
+    el.append(ic, lbl, end);
+    $('links').appendChild(el);
+  }
+
+  Music.load(c.song);
+  $('enter').disabled = false;
+  $('enter').classList.add('ready');
 }
-if (CONFIG.avatar) {
-  const img = new Image();
-  img.alt = CONFIG.name;
-  img.onerror = showInitials;
-  img.src = CONFIG.avatar;
-  $('avatar').appendChild(img);
-} else showInitials();
 
-/* ---- optional background image/video ---- */
-if (CONFIG.background) {
-  const isVid = /\.(mp4|webm)$/i.test(CONFIG.background);
-  const el = document.createElement(isVid ? 'video' : 'img');
-  if (isVid) { el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.setAttribute('playsinline', ''); }
-  el.addEventListener(isVid ? 'loadeddata' : 'load', () => $('bg').classList.add('has-media'));
-  el.addEventListener('error', () => el.remove());
-  el.src = CONFIG.background;
-  $('bg').prepend(el);
-}
-
-/* ---- links ---- */
 function toast(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 1800);
@@ -234,80 +236,146 @@ async function copyText(text){
   try { await navigator.clipboard.writeText(text); toast('Copied "' + text + '"'); }
   catch { toast(text); }
 }
-for (const l of CONFIG.links || []) {
-  const isCopy = l.copy != null;
-  const el = document.createElement(isCopy ? 'button' : 'a');
-  el.className = 'link';
-  if (isCopy) { el.type = 'button'; el.addEventListener('click', () => copyText(l.copy)); }
-  else { el.href = l.url; if (!/^mailto:/i.test(l.url)) { el.target = '_blank'; el.rel = 'noopener noreferrer'; } }
 
-  const ic = document.createElement('span'); ic.className = 'ic';
-  const key = (l.icon || 'link').toLowerCase();
-  if (ICONS[key]) ic.innerHTML = ICONS[key];
-  else {
-    const img = new Image(); img.alt = '';
-    img.onerror = () => { ic.innerHTML = ICONS.link; };
-    img.src = 'https://cdn.simpleicons.org/' + encodeURIComponent(key) + '/ffffff';
-    ic.appendChild(img);
+/* ================= music =================
+   Plays song.file between song.start and song.end (seconds; end 0 = end of file),
+   with song.fadeIn / song.fadeOut seconds of fade, looping forever.
+   Uses Web Audio gain so volume and fades also work on iPhones. */
+const Music = (() => {
+  const audio = $('bgm'), player = $('player'), playBtn = $('playBtn'), vol = $('vol');
+  let song = {}, has = false, ctx = null, envGain = null, master = null, wa = false, timer = null;
+
+  const start = () => Math.max(0, +song.start || 0);
+  const end = () => {
+    const d = isFinite(audio.duration) ? audio.duration : Infinity;
+    const e = +song.end || 0;
+    return e > start() ? Math.min(e, d) : d;
+  };
+  const len = () => end() - start();
+  const fades = () => {
+    const L = len(); let fi = Math.max(0, +song.fadeIn || 0), fo = Math.max(0, +song.fadeOut || 0);
+    if (isFinite(L) && fi + fo > L) { const k = L / (fi + fo); fi *= k; fo *= k; }
+    return [fi, fo];
+  };
+  const env = pos => {
+    const [fi, fo] = fades(), L = len(); let g = 1;
+    if (fi > 0) g = Math.min(g, pos / fi);
+    if (fo > 0 && isFinite(L)) g = Math.min(g, (L - pos) / fo);
+    return Math.max(0, Math.min(1, g));
+  };
+  const masterVol = () => +vol.value;
+
+  function sync(){
+    const on = !audio.paused;
+    player.classList.toggle('playing', on);
+    playBtn.innerHTML = on ? ICONS.pause : ICONS.play;
+    playBtn.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
   }
-  const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = l.label;
-  const end = document.createElement('span'); end.className = 'end'; end.innerHTML = isCopy ? ICONS.copy : ICONS.arrow;
-  el.append(ic, lbl, end);
-  $('links').appendChild(el);
-}
 
-/* ---- music ---- */
-const audio = $('bgm'), player = $('player'), playBtn = $('playBtn'), vol = $('vol');
-const song = CONFIG.song || {};
-let hasSong = !!song.file;
+  // Schedule the fade envelope on the audio clock from the current position.
+  function schedule(){
+    if (!wa) return;
+    const now = ctx.currentTime, g = envGain.gain;
+    const pos = Math.max(0, audio.currentTime - start()), L = len(), [fi, fo] = fades();
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(env(pos), now);
+    if (audio.paused || !isFinite(L)) return;
+    if (pos < fi) g.linearRampToValueAtTime(env(fi), now + (fi - pos));
+    const foStart = L - fo;
+    if (fo > 0) {
+      if (pos < foStart) g.setValueAtTime(env(foStart), now + (foStart - pos));
+      g.linearRampToValueAtTime(0, now + Math.max(0.01, L - pos));
+    }
+  }
+  function restart(){
+    audio.currentTime = start();
+    if (audio.paused) audio.play().catch(() => {});
+    schedule();
+  }
+  function tick(){
+    if (!has || audio.paused) return;
+    if (audio.currentTime >= end() - 0.04 || audio.currentTime < start() - 0.5) restart();
+    if (!wa) audio.volume = Math.max(0, Math.min(1, masterVol() * env(audio.currentTime - start())));
+  }
 
-function syncPlayer(){
-  const on = !audio.paused;
-  player.classList.toggle('playing', on);
-  playBtn.innerHTML = on ? ICONS.pause : ICONS.play;
-  playBtn.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
-}
-function fadeIn(target){
-  const t0 = performance.now(), dur = 1200;
-  (function step(now){
-    const k = Math.min(1, (now - t0) / dur);
-    audio.volume = target * k;
-    if (k < 1) requestAnimationFrame(step);
-  })(t0);
-}
+  function load(s){
+    song = s || {}; has = !!song.file;
+    player.classList.toggle('hidden', !has);
+    if (!has) { audio.removeAttribute('src'); return; }
+    $('songTitle').textContent = song.title || '';
+    $('songArtist').textContent = song.artist || '';
+    vol.value = song.volume ?? 0.5;
+    if (audio.getAttribute('src') !== song.file) audio.src = song.file;
+    sync();
+  }
 
-if (hasSong) {
-  audio.src = song.file;
-  $('songTitle').textContent = song.title || '';
-  $('songArtist').textContent = song.artist || '';
-  player.classList.remove('hidden');
-  audio.addEventListener('error', () => { hasSong = false; player.classList.add('hidden'); });
-  audio.addEventListener('loadedmetadata', () => { if (song.start) audio.currentTime = song.start; }, { once: true });
-  audio.addEventListener('play', syncPlayer);
-  audio.addEventListener('pause', syncPlayer);
+  function setupGraph(){
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback'; // play even with iPhone silent switch on
+      ctx = new AC();
+      const src = ctx.createMediaElementSource(audio);
+      envGain = ctx.createGain(); master = ctx.createGain();
+      master.gain.value = masterVol();
+      src.connect(envGain).connect(master).connect(ctx.destination);
+      wa = true;
+    } catch (e) { wa = false; }
+  }
 
-  // iPhones ignore page volume control, so hide the slider there
-  audio.volume = 0.5;
-  if (audio.volume !== 0.5) vol.style.display = 'none';
-  vol.value = song.volume ?? 0.5;
-  vol.addEventListener('input', () => { audio.volume = +vol.value; });
-  playBtn.addEventListener('click', () => audio.paused ? audio.play().catch(() => {}) : audio.pause());
-}
-syncPlayer();
+  // Called from the enter tap (a user gesture, so the browser allows sound).
+  function begin(){
+    if (!has) return;
+    setupGraph();
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (wa) { envGain.gain.value = 0; audio.volume = 1; } else audio.volume = 0;
+    if (audio.readyState >= 1) audio.currentTime = start();
+    else audio.addEventListener('loadedmetadata', () => { audio.currentTime = start(); schedule(); }, { once: true });
+    audio.play().then(schedule).catch(() => {});
+    clearInterval(timer); timer = setInterval(tick, 50);
+  }
 
-/* ---- enter screen: the tap that lets the song play ---- */
+  audio.addEventListener('play', () => { sync(); schedule(); });
+  audio.addEventListener('pause', () => { sync(); schedule(); });
+  audio.addEventListener('seeked', schedule);
+  audio.addEventListener('timeupdate', tick);
+  audio.addEventListener('ended', restart);
+  audio.addEventListener('error', () => { if (has) { has = false; player.classList.add('hidden'); } });
+  vol.addEventListener('input', () => { if (wa) master.gain.value = masterVol(); });
+  playBtn.addEventListener('click', () => {
+    if (!ctx) return begin();
+    if (ctx.state === 'suspended') ctx.resume();
+    audio.paused ? audio.play().catch(() => {}) : audio.pause();
+  });
+  // Without Web Audio, iPhones ignore volume: hide the slider there.
+  audio.volume = 0.5; const volWorks = audio.volume === 0.5; audio.volume = 1;
+  if (!volWorks && !(window.AudioContext || window.webkitAudioContext)) vol.style.display = 'none';
+  sync();
+  return { load, begin };
+})();
+
+/* ================= start ================= */
 function enter(){
-  if (document.body.classList.contains('entered')) return;
+  if (document.body.classList.contains('entered') || !CONFIG) return;
   document.body.classList.add('entered');
   $('enter').classList.add('gone');
-  if (hasSong) {
-    const target = +vol.value;
-    audio.volume = 0;
-    audio.play().then(() => fadeIn(target)).catch(() => {});
-  }
+  Music.begin();
 }
 $('enter').addEventListener('click', enter);
-$('enter').focus();
+
+if (new URLSearchParams(location.search).has('preview')) {
+  // The editor page shows unsaved changes here through postMessage.
+  addEventListener('message', e => {
+    if (e.origin === location.origin && e.data && e.data.type === 'bio-preview') render(e.data.config);
+  });
+  parent.postMessage({ type: 'bio-preview-ready' }, location.origin);
+} else {
+  fetch('config.json', { cache: 'no-cache' })
+    .then(r => r.ok ? r.json() : {})
+    .catch(() => ({}))
+    .then(render);
+}
 </script>
 </body>
 </html>
