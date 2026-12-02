@@ -5,7 +5,7 @@
   "avatar": "media/avatar-mx6l4dwq.jpg",
   "background": "media/bg-mx6l4dwq.gif",
   "backgroundType": "image",
-  "backgroundDim": 1,
+  "backgroundDim": 0.7,
   "ring": {
     "style": "solid",
     "colors": [
@@ -47,5 +47,5 @@
       "icon": "discord"
     }
   ],
-  "updated": "2026-12-02T20:54:28.330Z"
+  "updated": "2026-12-02T21:10:15.455Z"
 }
