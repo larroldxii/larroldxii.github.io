@@ -167,6 +167,7 @@ textarea{resize:vertical;min-height:64px}
     </section>
 
     <section class="card plain">
+      <a class="btn ghost small" id="getApp" href="https://github.com/larroldxii/larroldxii.github.io/releases/download/app/BioEditor.apk">Get the Android app</a>
       <button class="btn ghost small" id="disconnect">Forget access key on this device</button>
     </section>
   </div>
@@ -883,6 +884,14 @@ function watchLive(stamp){
   };
   liveTimer = setTimeout(check, 15000);
 }
+
+/* ============ app ============ */
+// Inside the Android app: hide the download link, and let the back button close the preview.
+if (/BioEditorApp\//.test(navigator.userAgent)) $('getApp').hidden = true;
+window.bioBack = () => {
+  if (!$('overlay').hidden) { $('closePreview').click(); return true; }
+  return false;
+};
 
 /* ============ go ============ */
 if (token) connect(); else showConnect();
