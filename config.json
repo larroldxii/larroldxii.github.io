@@ -6,7 +6,20 @@
   "background": "media/bg-mx6l4dwq.gif",
   "backgroundType": "image",
   "backgroundDim": 1,
+  "ring": {
+    "style": "solid",
+    "colors": [
+      "#ffffff",
+      "#ff3d81",
+      "#00d0ff"
+    ],
+    "width": 2,
+    "spin": true,
+    "glow": false
+  },
   "song": {
+    "source": "file",
+    "link": "",
     "file": "media/song-mx6lc7ez.flac",
     "cover": "media/cover-mx6jmfa4.jpg",
     "title": "Tom's Place",
@@ -34,5 +47,5 @@
       "icon": "discord"
     }
   ],
-  "updated": "2026-12-02T20:41:06.470Z"
+  "updated": "2026-12-02T20:49:43.605Z"
 }
