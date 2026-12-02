@@ -1,19 +1,19 @@
 {
-  "name": "L4RXI Labs",
-  "bio": "Custom iPod Classic mods & USB-C boards",
-  "accent": "#7c5cff",
-  "avatar": "",
-  "background": "",
-  "backgroundType": "",
-  "backgroundDim": 0.45,
+  "name": "Larroldxii",
+  "bio": "",
+  "accent": "#ffffff",
+  "avatar": "media/avatar-mx6l4dwq.jpg",
+  "background": "media/bg-mx6l4dwq.gif",
+  "backgroundType": "image",
+  "backgroundDim": 1,
   "song": {
     "file": "media/song-mx6jmfa4.flac",
     "cover": "media/cover-mx6jmfa4.jpg",
     "title": "Tom's Place",
     "artist": "CASTLEBEAT",
     "volume": 0.5,
-    "start": 0,
-    "end": 0,
+    "start": 104,
+    "end": 140,
     "fadeIn": 6,
     "fadeOut": 6
   },
@@ -34,5 +34,5 @@
       "icon": "discord"
     }
   ],
-  "updated": "2026-12-02T20:13:28.379Z"
+  "updated": "2026-12-02T20:35:00.843Z"
 }
