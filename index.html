@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Your name, links, song and background live in config.json.
-     Edit them at /edit (the editor page) instead of changing this file. -->
+     Edit them with the editor (/edit or the app) instead of changing this file. -->
 <title>L4RXI Labs</title>
 <meta name="description" content="Custom iPod Classic mods &amp; USB-C boards">
 <meta property="og:title" content="L4RXI Labs">
@@ -44,23 +44,14 @@ body{
 .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.07;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 
-/* ---------- enter screen ---------- */
-#enter{position:fixed;inset:0;z-index:50;width:100%;display:grid;place-items:center;
-  background:#000;color:var(--text);border:0;font:inherit;cursor:pointer;
-  transition:opacity .8s ease,visibility .8s}
-#enter span{font-size:clamp(14px,3.6vw,18px);letter-spacing:.35em;text-transform:lowercase;opacity:0;transition:opacity .4s}
-#enter.ready span{opacity:1;animation:pulse 2s ease-in-out infinite}
-#enter.gone{opacity:0;visibility:hidden}
-@keyframes pulse{50%{opacity:.3}}
-
 /* ---------- card ---------- */
-main{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:36px 18px 120px}
+main{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:36px 18px}
 .card{width:100%;max-width:440px;text-align:center;padding:36px 22px 26px;border-radius:24px;
   background:var(--card);border:1px solid var(--line);
   backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
   box-shadow:0 20px 60px rgba(0,0,0,.45);
-  opacity:0;transform:translateY(16px);transition:opacity .9s ease .2s,transform .9s ease .2s}
-body.entered .card{opacity:1;transform:none}
+  opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .8s ease}
+body.ready .card{opacity:1;transform:none}
 
 .avatar{width:104px;height:104px;margin:0 auto 16px;position:relative;isolation:isolate}
 .avatar::before{content:"";position:absolute;inset:-4px;border-radius:50%;z-index:-1;
@@ -70,7 +61,33 @@ body.entered .card{opacity:1;transform:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 h1{font-size:26px;font-weight:750;letter-spacing:-.01em;text-shadow:0 0 28px color-mix(in srgb,var(--accent) 55%,transparent)}
-.bio{color:var(--muted);font-size:15px;line-height:1.45;margin:6px 0 24px;white-space:pre-line}
+.bio{color:var(--muted);font-size:15px;line-height:1.45;margin:6px 0 22px;white-space:pre-line}
+
+/* ---------- mini player ---------- */
+.mini{display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:14px;border-radius:16px;text-align:left;
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1)}
+.mini.hidden{display:none}
+.cover{width:52px;height:52px;flex:none;border-radius:10px;overflow:hidden;position:relative;background:#14141c}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cover.has-img .disc{display:none}
+.cover .disc{position:absolute;inset:6px;border-radius:50%;
+  background:radial-gradient(circle,#0b0b10 0 16%,transparent 17%),conic-gradient(var(--accent),#ff3d81,#00d0ff,var(--accent));
+  animation:spin 4s linear infinite;animation-play-state:paused}
+.mini.playing .cover .disc{animation-play-state:running}
+.mmeta{flex:1;min-width:0}
+.mmeta .t,.mmeta .a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmeta .t{font-size:14px;font-weight:650}
+.mmeta .a{font-size:12.5px;color:var(--muted);margin-top:1px}
+.prog{position:relative;height:16px;margin-top:4px;cursor:pointer;touch-action:none}
+.prog::before{content:"";position:absolute;left:0;right:0;top:7px;height:3px;border-radius:3px;background:rgba(255,255,255,.15)}
+.prog .fill{position:absolute;left:0;top:7px;height:3px;border-radius:3px;background:var(--accent);width:0}
+.mctl{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.pbtn{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;
+  background:var(--accent);color:#fff;box-shadow:0 4px 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.pbtn svg{width:18px;height:18px}
+.vrow{display:flex;align-items:center;gap:6px;margin-top:2px;color:var(--muted)}
+.vrow svg{width:14px;height:14px;flex:none}
+.vol{flex:1;min-width:0;height:16px;accent-color:var(--accent)}
 
 /* ---------- links ---------- */
 .links{display:flex;flex-direction:column;gap:12px}
@@ -86,27 +103,6 @@ h1{font-size:26px;font-weight:750;letter-spacing:-.01em;text-shadow:0 0 28px col
 .link .end{display:grid;opacity:.5;transition:transform .2s,opacity .2s}
 .link:hover .end{transform:translateX(3px);opacity:.9}
 
-/* ---------- music player ---------- */
-.player{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));z-index:3;
-  width:min(92vw,380px);display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:999px;
-  background:rgba(15,15,22,.72);border:1px solid var(--line);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  opacity:0;transform:translate(-50%,30px);transition:opacity .6s ease .5s,transform .6s ease .5s}
-body.entered .player{opacity:1;transform:translate(-50%,0)}
-.player.hidden{display:none}
-.disc{width:38px;height:38px;border-radius:50%;flex:none;
-  background:radial-gradient(circle,#0b0b10 0 18%,transparent 19%),conic-gradient(var(--accent),#ff3d81,#00d0ff,var(--accent));
-  animation:spin 4s linear infinite;animation-play-state:paused}
-.player.playing .disc{animation-play-state:running}
-.meta{flex:1;min-width:0;text-align:left}
-.meta div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta .t{font-size:13.5px;font-weight:650}
-.meta .a{font-size:12px;color:var(--muted)}
-.vol{width:72px;accent-color:var(--accent)}
-.pbtn{width:36px;height:36px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;
-  background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
-.pbtn svg{width:18px;height:18px}
-
 /* ---------- toast ---------- */
 .toast{position:fixed;top:20px;left:50%;z-index:60;transform:translate(-50%,-20px);opacity:0;pointer-events:none;
   padding:10px 16px;border-radius:10px;font-size:14px;background:rgba(20,20,28,.92);border:1px solid var(--line);transition:.3s}
@@ -117,8 +113,6 @@ body.entered .player{opacity:1;transform:translate(-50%,0)}
 </head>
 <body>
 
-<button id="enter" aria-label="Enter site" disabled><span id="enterText"></span></button>
-
 <div class="bg" id="bg"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div></div>
 <div class="grain"></div>
 
@@ -127,25 +121,33 @@ body.entered .player{opacity:1;transform:translate(-50%,0)}
     <div class="avatar" id="avatar"></div>
     <h1 id="name"></h1>
     <p class="bio" id="bio"></p>
+
+    <div class="mini hidden" id="mini">
+      <div class="cover" id="cover"><div class="disc"></div></div>
+      <div class="mmeta">
+        <div class="t" id="songTitle"></div>
+        <div class="a" id="songArtist"></div>
+        <div class="prog" id="prog" role="slider" aria-label="Song position" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="progFill"></div></div>
+        <div class="vrow" id="vrow">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+          <input class="vol" id="vol" type="range" min="0" max="1" step="0.01" aria-label="Volume">
+        </div>
+      </div>
+      <div class="mctl"><button class="pbtn" id="playBtn" aria-label="Play music"></button></div>
+    </div>
+
     <nav class="links" id="links"></nav>
   </section>
 </main>
 
-<div class="player hidden" id="player">
-  <div class="disc"></div>
-  <div class="meta"><div class="t" id="songTitle"></div><div class="a" id="songArtist"></div></div>
-  <input class="vol" id="vol" type="range" min="0" max="1" step="0.01" aria-label="Volume">
-  <button class="pbtn" id="playBtn" aria-label="Play music"></button>
-</div>
-
 <div class="toast" id="toast" role="status"></div>
-<audio id="bgm" preload="auto"></audio>
+<audio id="bgm" preload="metadata"></audio>
 
 <script>
 const DEFAULTS = {
-  name: "", bio: "", enterText: "click to enter", accent: "#7c5cff",
+  name: "", bio: "", accent: "#7c5cff",
   avatar: "", background: "", backgroundDim: 0.45,
-  song: { file: "", title: "", artist: "", volume: 0.5, start: 0, end: 0, fadeIn: 0, fadeOut: 0 },
+  song: { file: "", cover: "", title: "", artist: "", volume: 0.5, start: 0, end: 0, fadeIn: 0, fadeOut: 0 },
   links: []
 };
 const ICONS = {
@@ -170,7 +172,6 @@ function render(cfg){
   if (c.name) document.title = c.name;
   $('name').textContent = c.name;
   $('bio').textContent = c.bio || '';
-  $('enterText').textContent = c.enterText || DEFAULTS.enterText;
 
   // avatar (falls back to initials)
   const showInitials = () => {
@@ -224,8 +225,7 @@ function render(cfg){
   }
 
   Music.load(c.song);
-  $('enter').disabled = false;
-  $('enter').classList.add('ready');
+  document.body.classList.add('ready');
 }
 
 function toast(msg){
@@ -237,12 +237,12 @@ async function copyText(text){
   catch { toast(text); }
 }
 
-/* ================= music =================
+/* ================= mini player =================
    Plays song.file between song.start and song.end (seconds; end 0 = end of file),
-   with song.fadeIn / song.fadeOut seconds of fade, looping forever.
+   with song.fadeIn / song.fadeOut seconds of fade, looping until paused.
    Uses Web Audio gain so volume and fades also work on iPhones. */
 const Music = (() => {
-  const audio = $('bgm'), player = $('player'), playBtn = $('playBtn'), vol = $('vol');
+  const audio = $('bgm'), mini = $('mini'), playBtn = $('playBtn'), vol = $('vol'), prog = $('prog'), fill = $('progFill');
   let song = {}, has = false, ctx = null, envGain = null, master = null, wa = false, timer = null;
 
   const start = () => Math.max(0, +song.start || 0);
@@ -267,9 +267,15 @@ const Music = (() => {
 
   function sync(){
     const on = !audio.paused;
-    player.classList.toggle('playing', on);
+    mini.classList.toggle('playing', on);
     playBtn.innerHTML = on ? ICONS.pause : ICONS.play;
     playBtn.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
+  }
+  function drawProgress(){
+    const L = len();
+    const p = isFinite(L) && L > 0 ? Math.max(0, Math.min(1, (audio.currentTime - start()) / L)) : 0;
+    fill.style.width = (p * 100).toFixed(2) + '%';
+    prog.setAttribute('aria-valuenow', Math.round(p * 100));
   }
 
   // Schedule the fade envelope on the audio clock from the current position.
@@ -293,6 +299,7 @@ const Music = (() => {
     schedule();
   }
   function tick(){
+    drawProgress();
     if (!has || audio.paused) return;
     if (audio.currentTime >= end() - 0.04 || audio.currentTime < start() - 0.5) restart();
     if (!wa) audio.volume = Math.max(0, Math.min(1, masterVol() * env(audio.currentTime - start())));
@@ -300,13 +307,23 @@ const Music = (() => {
 
   function load(s){
     song = s || {}; has = !!song.file;
-    player.classList.toggle('hidden', !has);
-    if (!has) { audio.removeAttribute('src'); return; }
-    $('songTitle').textContent = song.title || '';
+    mini.classList.toggle('hidden', !has);
+    if (!has) { audio.pause(); audio.removeAttribute('src'); return; }
+    $('songTitle').textContent = song.title || 'Untitled';
     $('songArtist').textContent = song.artist || '';
+    const cover = $('cover');
+    cover.querySelectorAll('img').forEach(i => i.remove());
+    cover.classList.toggle('has-img', !!song.cover);
+    if (song.cover) {
+      const img = new Image(); img.alt = '';
+      img.onerror = () => { img.remove(); cover.classList.remove('has-img'); };
+      img.src = song.cover;
+      cover.appendChild(img);
+    }
     vol.value = song.volume ?? 0.5;
+    if (wa) master.gain.value = masterVol();
     if (audio.getAttribute('src') !== song.file) audio.src = song.file;
-    sync();
+    sync(); drawProgress();
   }
 
   function setupGraph(){
@@ -314,7 +331,7 @@ const Music = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try {
-      if (navigator.audioSession) navigator.audioSession.type = 'playback'; // play even with iPhone silent switch on
+      if (navigator.audioSession) navigator.audioSession.type = 'playback'; // play even with the iPhone silent switch on
       ctx = new AC();
       const src = ctx.createMediaElementSource(audio);
       envGain = ctx.createGain(); master = ctx.createGain();
@@ -324,48 +341,55 @@ const Music = (() => {
     } catch (e) { wa = false; }
   }
 
-  // Called from the enter tap (a user gesture, so the browser allows sound).
-  function begin(){
+  function play(){
     if (!has) return;
     setupGraph();
     if (ctx && ctx.state === 'suspended') ctx.resume();
-    if (wa) { envGain.gain.value = 0; audio.volume = 1; } else audio.volume = 0;
-    if (audio.readyState >= 1) audio.currentTime = start();
-    else audio.addEventListener('loadedmetadata', () => { audio.currentTime = start(); schedule(); }, { once: true });
-    audio.play().then(schedule).catch(() => {});
+    audio.volume = wa ? 1 : 0;
+    const go = () => {
+      const t = audio.currentTime;
+      if (t < start() || t >= end() - 0.05) audio.currentTime = start();
+      audio.play().then(schedule).catch(() => {});
+    };
+    audio.preload = 'auto';
+    if (audio.readyState >= 1) go();
+    else { audio.addEventListener('loadedmetadata', () => { audio.currentTime = start(); schedule(); }, { once: true }); audio.play().catch(() => {}); }
     clearInterval(timer); timer = setInterval(tick, 50);
   }
 
+  // Seek by tapping or dragging the progress bar.
+  function seekFrom(e){
+    const L = len(); if (!isFinite(L) || L <= 0) return;
+    const r = prog.getBoundingClientRect();
+    const p = Math.max(0, Math.min(0.999, (e.clientX - r.left) / r.width));
+    audio.currentTime = start() + p * L;
+    drawProgress();
+  }
+  prog.addEventListener('pointerdown', e => { seekFrom(e); prog.setPointerCapture(e.pointerId); });
+  prog.addEventListener('pointermove', e => { if (prog.hasPointerCapture(e.pointerId)) seekFrom(e); });
+
   audio.addEventListener('play', () => { sync(); schedule(); });
   audio.addEventListener('pause', () => { sync(); schedule(); });
-  audio.addEventListener('seeked', schedule);
+  audio.addEventListener('seeked', () => { schedule(); drawProgress(); });
   audio.addEventListener('timeupdate', tick);
   audio.addEventListener('ended', restart);
-  audio.addEventListener('error', () => { if (has) { has = false; player.classList.add('hidden'); } });
+  audio.addEventListener('loadedmetadata', drawProgress);
+  audio.addEventListener('error', () => { if (has && audio.getAttribute('src')) { has = false; mini.classList.add('hidden'); } });
   vol.addEventListener('input', () => { if (wa) master.gain.value = masterVol(); });
   playBtn.addEventListener('click', () => {
-    if (!ctx) return begin();
-    if (ctx.state === 'suspended') ctx.resume();
-    audio.paused ? audio.play().catch(() => {}) : audio.pause();
+    if (audio.paused) play();
+    else audio.pause();
   });
   // Without Web Audio, iPhones ignore volume: hide the slider there.
   audio.volume = 0.5; const volWorks = audio.volume === 0.5; audio.volume = 1;
-  if (!volWorks && !(window.AudioContext || window.webkitAudioContext)) vol.style.display = 'none';
+  if (!volWorks && !(window.AudioContext || window.webkitAudioContext)) $('vrow').style.display = 'none';
   sync();
-  return { load, begin };
+  return { load };
 })();
 
 /* ================= start ================= */
-function enter(){
-  if (document.body.classList.contains('entered') || !CONFIG) return;
-  document.body.classList.add('entered');
-  $('enter').classList.add('gone');
-  Music.begin();
-}
-$('enter').addEventListener('click', enter);
-
 if (new URLSearchParams(location.search).has('preview')) {
-  // The editor page shows unsaved changes here through postMessage.
+  // The editor shows unsaved changes here through postMessage.
   addEventListener('message', e => {
     if (e.origin === location.origin && e.data && e.data.type === 'bio-preview') render(e.data.config);
   });

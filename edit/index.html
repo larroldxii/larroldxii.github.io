@@ -43,6 +43,7 @@ textarea{resize:vertical;min-height:64px}
 .check input{width:auto;margin:0;accent-color:var(--accent);transform:scale(1.2)}
 .val{float:right;color:var(--text)}
 
+.cov{width:56px;height:56px;border-radius:10px;flex:none;background:#1c1c26 center/cover no-repeat;border:2px solid var(--line);display:grid;place-items:center;font-size:22px;color:var(--muted)}
 .pfp{width:72px;height:72px;border-radius:50%;flex:none;background:#1c1c26 center/cover no-repeat;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:24px;color:var(--muted)}
 
 .lrow{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#111118}
@@ -133,6 +134,11 @@ textarea{resize:vertical;min-height:64px}
         <button class="btn ghost" id="songRemove">Remove</button>
       </div>
       <div id="songFields">
+        <div class="row">
+          <div class="cov" id="coverPreview"></div>
+          <label class="btn" style="margin:0">Cover art<input type="file" id="coverFile" accept="image/*"></label>
+          <button class="btn ghost" id="coverRemove">Remove</button>
+        </div>
         <div class="grid2">
           <label>Title<input id="fTitle" maxlength="80"></label>
           <label>Artist<input id="fArtist" maxlength="80"></label>
@@ -158,7 +164,6 @@ textarea{resize:vertical;min-height:64px}
       <p class="hint" id="bgHint">Image, GIF or short video.</p>
       <label id="dimRow">Background brightness <span class="val" id="dimLabel"></span><input id="fDim" type="range" min="0.1" max="1" step="0.05"></label>
       <label>Glow color<input id="fAccent" type="color"></label>
-      <label>Enter screen text<input id="fEnter" maxlength="40"></label>
     </section>
 
     <section class="card plain">
@@ -188,9 +193,9 @@ const KEY_TOKEN = 'bioEditor.token', KEY_REPO = 'bioEditor.repo';
 const SITE_ROOT = new URL('../', location.href).href;   // the editor lives at /edit/
 const clone = o => JSON.parse(JSON.stringify(o));
 const DEFAULT_CONFIG = {
-  name: '', bio: '', enterText: 'click to enter', accent: '#7c5cff',
+  name: '', bio: '', accent: '#7c5cff',
   avatar: '', background: '', backgroundType: '', backgroundDim: 0.45,
-  song: { file: '', title: '', artist: '', volume: 0.5, start: 0, end: 0, fadeIn: 0, fadeOut: 0 },
+  song: { file: '', cover: '', title: '', artist: '', volume: 0.5, start: 0, end: 0, fadeIn: 0, fadeOut: 0 },
   links: []
 };
 const ICON_OPTIONS = [
@@ -357,7 +362,6 @@ function fill(){
   $('fVolume').value = draft.song.volume ?? 0.5;
   $('fDim').value = draft.backgroundDim ?? 0.45;
   $('fAccent').value = /^#[0-9a-f]{6}$/i.test(draft.accent) ? draft.accent : '#7c5cff';
-  $('fEnter').value = draft.enterText;
   renderPfp(); renderLinks(); renderSong(); renderBg();
 }
 function bind(id, set){ $(id).addEventListener('input', e => { set(e.target.value); changed(); }); }
@@ -370,7 +374,6 @@ bind('fFadeOut', v => draft.song.fadeOut = Math.max(0, +v || 0));
 bind('fVolume', v => draft.song.volume = +v);
 bind('fDim', v => draft.backgroundDim = +v);
 bind('fAccent', v => draft.accent = v);
-bind('fEnter', v => draft.enterText = v);
 for (const [id, key] of [['fStart', 'start'], ['fEnd', 'end']]) {
   $(id).addEventListener('input', e => { const t = parseTime(e.target.value); if (t != null) { draft.song[key] = t; changed(); } });
   $(id).addEventListener('change', e => { const t = parseTime(e.target.value); draft.song[key] = t ?? 0; e.target.value = draft.song[key] ? fmtTime(draft.song[key]) : ''; changed(); });
@@ -510,6 +513,10 @@ function renderSong(){
   else $('songName').textContent = has ? draft.song.file.split('/').pop() : 'No song';
   $('trimRow').hidden = !(pending.song && draft.song.file === pending.song.url);
   $('volLabel').textContent = Math.round((draft.song.volume ?? 0.5) * 100) + '%';
+  const cv = $('coverPreview');
+  if (draft.song.cover) { cv.style.backgroundImage = `url("${media(draft.song.cover)}")`; cv.textContent = ''; }
+  else { cv.style.backgroundImage = ''; cv.textContent = '♪'; }
+  $('coverRemove').hidden = !draft.song.cover;
   songHint();
 }
 function songHint(){
@@ -526,7 +533,7 @@ function songHint(){
   h.textContent = t;
 }
 $('fTrim').addEventListener('change', () => { songHint(); changed(); });
-$('songFile').addEventListener('change', e => {
+$('songFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
   stopClip();
@@ -534,10 +541,87 @@ $('songFile').addEventListener('change', e => {
   draft.song.file = pending.song.url;
   draft.song.start = 0; draft.song.end = 0;
   $('fStart').value = ''; $('fEnd').value = '';
-  if (!draft.song.title) { draft.song.title = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim(); $('fTitle').value = draft.song.title; }
+  // Fill title, artist and cover from the file's tags when it has them.
+  let tags = {};
+  try { tags = await readTags(f); } catch {}
+  draft.song.title = tags.title || f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+  draft.song.artist = tags.artist || '';
+  $('fTitle').value = draft.song.title; $('fArtist').value = draft.song.artist;
+  dropPending('cover'); draft.song.cover = '';
+  if (tags.picture) {
+    try { setPending('cover', await resizeImage(tags.picture, 400, true), 'jpg', 'cover.jpg'); draft.song.cover = pending.cover.url; } catch {}
+  }
   renderSong(); changed();
 });
-$('songRemove').addEventListener('click', () => { stopClip(); draft.song.file = ''; dropPending('song'); renderSong(); changed(); });
+$('coverFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    setPending('cover', await resizeImage(f, 400, true), 'jpg', f.name);
+    draft.song.cover = pending.cover.url;
+    renderSong(); changed();
+  } catch { alert('Couldn\'t read that image. Try a JPG or PNG.'); }
+});
+$('coverRemove').addEventListener('click', () => { draft.song.cover = ''; dropPending('cover'); renderSong(); changed(); });
+
+// Read title / artist / cover picture from FLAC (Vorbis comments + PICTURE) or MP3 (ID3v2).
+async function readTags(file){
+  const head = new Uint8Array(await file.slice(0, 10).arrayBuffer());
+  const str = (b, o, n) => String.fromCharCode(...b.subarray(o, o + n));
+  if (str(head, 0, 4) === 'fLaC') {
+    const out = {}; let off = 4, last = false;
+    while (!last && off < file.size) {
+      const h = new Uint8Array(await file.slice(off, off + 4).arrayBuffer());
+      last = !!(h[0] & 0x80); const type = h[0] & 0x7f, n = (h[1] << 16) | (h[2] << 8) | h[3];
+      if (type === 4 || type === 6) {
+        const b = new Uint8Array(await file.slice(off + 4, off + 4 + n).arrayBuffer()), v = new DataView(b.buffer);
+        if (type === 4) {
+          let p = 4 + v.getUint32(0, true); const count = v.getUint32(p, true); p += 4;
+          for (let i = 0; i < count && p < b.length; i++) {
+            const L = v.getUint32(p, true); p += 4;
+            const kv = new TextDecoder().decode(b.subarray(p, p + L)); p += L;
+            const eq = kv.indexOf('='); const k = kv.slice(0, eq).toUpperCase(), val = kv.slice(eq + 1);
+            if (k === 'TITLE' && !out.title) out.title = val;
+            if (k === 'ARTIST' && !out.artist) out.artist = val;
+          }
+        } else if (!out.picture) {
+          let p = 4; const ml = v.getUint32(p); p += 4; const mime = str(b, p, ml); p += ml;
+          const dl = v.getUint32(p); p += 4 + dl + 16; const len = v.getUint32(p); p += 4;
+          out.picture = new Blob([b.subarray(p, p + len)], { type: mime || 'image/jpeg' });
+        }
+      }
+      off += 4 + n;
+    }
+    return out;
+  }
+  if (str(head, 0, 3) === 'ID3') {
+    const ver = head[3], ss = (a, o) => (a[o] << 21) | (a[o + 1] << 14) | (a[o + 2] << 7) | a[o + 3];
+    const size = ss(head, 6);
+    const b = new Uint8Array(await file.slice(10, 10 + size).arrayBuffer()), out = {};
+    const text = (enc, a) => {
+      if (enc === 0) return String.fromCharCode(...a).replace(/\0+$/, '');
+      if (enc === 3) return new TextDecoder('utf-8').decode(a).replace(/\0+$/, '');
+      return new TextDecoder(enc === 2 ? 'utf-16be' : 'utf-16').decode(a).replace(/\0+$/, '');
+    };
+    let p = 0;
+    while (p + 10 <= b.length) {
+      const id = str(b, p, 4); if (!/^[A-Z0-9]{4}$/.test(id)) break;
+      const n = ver === 4 ? ss(b, p + 4) : ((b[p + 4] << 24) | (b[p + 5] << 16) | (b[p + 6] << 8) | b[p + 7]) >>> 0;
+      const d = b.subarray(p + 10, p + 10 + n);
+      if (id === 'TIT2') out.title = text(d[0], d.subarray(1));
+      if (id === 'TPE1') out.artist = text(d[0], d.subarray(1));
+      if (id === 'APIC' && !out.picture) {
+        const enc = d[0]; let q = 1; while (d[q]) q++; const mime = str(d, 1, q - 1); q += 2;
+        if (enc === 1 || enc === 2) { while (q + 1 < d.length && (d[q] || d[q + 1])) q += 2; q += 2; } else { while (d[q]) q++; q++; }
+        out.picture = new Blob([d.subarray(q)], { type: mime || 'image/jpeg' });
+      }
+      p += 10 + n;
+    }
+    return out;
+  }
+  return {};
+}
+$('songRemove').addEventListener('click', () => { stopClip(); draft.song.file = ''; draft.song.cover = ''; dropPending('song'); dropPending('cover'); renderSong(); changed(); });
 
 // Clip player in the editor: plays Start→End once with the fades.
 let clipTimer = null;
@@ -654,7 +738,7 @@ function cleaned(c){
   o.name = o.name.trim(); o.bio = o.bio.trim();
   o.links = o.links.filter(l => (l.label || '').trim() || (l.url || l.copy || '').trim())
     .map(l => l.copy != null ? { label: l.label.trim(), copy: l.copy.trim(), icon: l.icon } : { label: l.label.trim(), url: fixUrl(l.url), icon: l.icon });
-  delete o.updated;
+  delete o.updated; delete o.enterText;
   return o;
 }
 function isDirty(){
@@ -693,7 +777,7 @@ function pushPreview(){
 
 /* ============ publish ============ */
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const ownMedia = p => !!p && !/^(https?:|blob:|data:)/i.test(p) && (/^media\//.test(p) || /^(song|avatar|bg|background)\.[a-z0-9]+$/i.test(p));
+const ownMedia = p => !!p && !/^(https?:|blob:|data:)/i.test(p) && (/^media\//.test(p) || /^(song|avatar|bg|background|cover)\.[a-z0-9]+$/i.test(p));
 
 $('saveBtn').addEventListener('click', publish);
 async function publish(){
@@ -712,6 +796,10 @@ async function publish(){
       out.background = `media/bg-${stamp}.${pending.background.ext}`;
       uploads.push({ path: out.background, blob: pending.background.blob });
     }
+    if (pending.cover && out.song.cover === pending.cover.url) {
+      out.song.cover = `media/cover-${stamp}.${pending.cover.ext}`;
+      uploads.push({ path: out.song.cover, blob: pending.cover.blob });
+    }
     if (pending.song && out.song.file === pending.song.url) {
       let blob = pending.song.blob, ext = pending.song.ext;
       if ($('fTrim').checked && (out.song.start > 0 || out.song.end > 0)) {
@@ -724,8 +812,9 @@ async function publish(){
     }
     for (const u of uploads) if (u.blob.size > 75 * 1048576) throw new Error(u.path.split('/').pop() + ' is over 75 MB, which is too big to upload. Use a smaller file.');
 
-    const removals = [saved.avatar, saved.background, saved.song.file]
-      .filter((p, i) => ownMedia(p) && p !== [out.avatar, out.background, out.song.file][i]);
+    const before = [saved.avatar, saved.background, saved.song.file, saved.song.cover];
+    const after = [out.avatar, out.background, out.song.file, out.song.cover];
+    const removals = before.filter((p, i) => ownMedia(p) && p !== after[i] && !after.includes(p));
 
     out.updated = new Date().toISOString();
 
