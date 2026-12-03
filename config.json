@@ -38,14 +38,19 @@
     },
     {
       "label": "Spotify",
-      "url": "https://open.spotify.com/user/YOUR_ID",
+      "url": "https://open.spotify.com/user/jnrmrn21?si=_dTerG30S3GXrBr-MDtraw&utm_source=copy-link&sci=spotify%3Acard-config%3A2vTHkyoZ7xjilkDJ6hmsyB",
       "icon": "spotify"
     },
     {
       "label": "Discord",
       "url": "https://discord.com/users/277935793836785665",
       "icon": "discord"
+    },
+    {
+      "label": "",
+      "url": "https://www.tiktok.com/@pinharrisonlarrold?_r=1&_t=ZP-9BuIKUes2bG",
+      "icon": "tiktok"
     }
   ],
-  "updated": "2026-12-02T21:10:15.455Z"
+  "updated": "2026-12-03T02:09:18.077Z"
 }
