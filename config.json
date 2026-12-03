@@ -5,7 +5,7 @@
   "avatar": "media/avatar-mx6l4dwq.jpg",
   "background": "media/bg-mx6l4dwq.gif",
   "backgroundType": "image",
-  "backgroundDim": 0.7,
+  "backgroundDim": 0.8,
   "ring": {
     "style": "solid",
     "colors": [
@@ -50,7 +50,12 @@
       "label": "",
       "url": "https://www.tiktok.com/@pinharrisonlarrold?_r=1&_t=ZP-9BuIKUes2bG",
       "icon": "tiktok"
+    },
+    {
+      "label": "",
+      "url": "https://www.ebay.com/str/l4rximods",
+      "icon": "ebay"
     }
   ],
-  "updated": "2026-12-03T02:09:18.077Z"
+  "updated": "2026-12-03T02:11:46.749Z"
 }
