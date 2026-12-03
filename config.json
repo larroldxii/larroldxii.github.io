@@ -32,14 +32,14 @@
   },
   "links": [
     {
-      "label": "Shop",
-      "url": "https://www.l4rxilabs.xyz/",
-      "icon": "shop"
-    },
-    {
       "label": "Spotify",
       "url": "https://open.spotify.com/user/jnrmrn21?si=_dTerG30S3GXrBr-MDtraw&utm_source=copy-link&sci=spotify%3Acard-config%3A2vTHkyoZ7xjilkDJ6hmsyB",
       "icon": "spotify"
+    },
+    {
+      "label": "Pinharrisonlarrold",
+      "url": "https://www.tiktok.com/@pinharrisonlarrold?_r=1&_t=ZP-9BuIKUes2bG",
+      "icon": "tiktok"
     },
     {
       "label": "Discord",
@@ -47,15 +47,15 @@
       "icon": "discord"
     },
     {
-      "label": "",
-      "url": "https://www.tiktok.com/@pinharrisonlarrold?_r=1&_t=ZP-9BuIKUes2bG",
-      "icon": "tiktok"
+      "label": "My Website",
+      "url": "https://www.l4rxilabs.xyz/",
+      "icon": "shop"
     },
     {
-      "label": "",
+      "label": "Store",
       "url": "https://www.ebay.com/str/l4rximods",
       "icon": "ebay"
     }
   ],
-  "updated": "2026-12-03T02:11:46.749Z"
+  "updated": "2026-12-03T02:15:02.030Z"
 }
