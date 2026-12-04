@@ -22,7 +22,7 @@
     "strength": 0.4
   },
   "song": {
-    "source": "link",
+    "source": "file",
     "link": "https://open.spotify.com/track/3ByntaMiTCqhf58nxCpFKg?si=hkDaSRveSt-JX5u2XyjEMg&utm_source=copy-link",
     "file": "media/song-mx6lc7ez.flac",
     "cover": "media/cover-mx6jmfa4.jpg",
@@ -30,7 +30,7 @@
     "artist": "CASTLEBEAT",
     "volume": 0.5,
     "start": 0,
-    "end": 0,
+    "end": 36,
     "fadeIn": 6,
     "fadeOut": 6
   },
@@ -38,7 +38,8 @@
     {
       "label": "My Store",
       "url": "https://www.l4rxilabs.xyz/",
-      "icon": "shop"
+      "icon": "shop",
+      "display": "icon"
     },
     {
       "label": "My Ebay Store",
@@ -75,5 +76,5 @@
       "display": "icon"
     }
   ],
-  "updated": "2026-12-04T05:28:31.731Z"
+  "updated": "2026-12-04T05:39:38.012Z"
 }
