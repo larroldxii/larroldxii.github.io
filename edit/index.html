@@ -287,6 +287,8 @@ function guessRepo(){
   return 'larroldxii/larroldxii.github.io';
 }
 function siteUrl(){
+  // When the editor is served from the site itself (any address, custom domain included), use that.
+  if (/^https?:$/.test(location.protocol) && /\/edit\/?$/.test(location.pathname)) return SITE_ROOT;
   const [owner, name] = repo.split('/');
   return name.toLowerCase() === (owner + '.github.io').toLowerCase()
     ? 'https://' + name.toLowerCase() + '/'
