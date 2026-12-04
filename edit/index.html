@@ -210,6 +210,12 @@ textarea{resize:vertical;min-height:64px}
       <p class="hint" id="bgHint">Image, GIF or short video.</p>
       <label id="dimRow">Background brightness <span class="val" id="dimLabel"></span><input id="fDim" type="range" min="0.1" max="1" step="0.05"></label>
       <label>Glow color<input id="fAccent" type="color"></label>
+      <label>Card<select id="fCardStyle">
+        <option value="glass">Clear glass</option>
+        <option value="black">Black glass</option>
+        <option value="solid">Solid black</option>
+      </select></label>
+      <label id="cardStrRow"><span id="cardStrName">Glass strength</span> <span class="val" id="cardStrLabel"></span><input id="fCardStr" type="range" min="0" max="1" step="0.05"></label>
     </section>
 
     <section class="card plain">
@@ -243,6 +249,7 @@ const DEFAULT_CONFIG = {
   name: '', bio: '', accent: '#7c5cff',
   avatar: '', background: '', backgroundType: '', backgroundDim: 0.45,
   ring: null,
+  card: null,
   song: { source: 'file', link: '', file: '', cover: '', title: '', artist: '', volume: 0.5, start: 0, end: 0, fadeIn: 0, fadeOut: 0 },
   links: []
 };
@@ -391,6 +398,7 @@ $('disconnect').addEventListener('click', () => {
 function normalize(cfg){
   const c = Object.assign(clone(DEFAULT_CONFIG), cfg || {});
   c.song = Object.assign(clone(DEFAULT_CONFIG.song), (cfg && cfg.song) || {});
+  c.card = Object.assign({ style: 'glass', strength: 0.35 }, (cfg && cfg.card) || {});
   c.ring = Object.assign({ style: 'gradient', colors: [/^#[0-9a-f]{6}$/i.test(c.accent) ? c.accent : '#7c5cff', '#ff3d81', '#00d0ff'], width: 4, spin: true, glow: false }, (cfg && cfg.ring) || {});
   c.ring.colors = (c.ring.colors || []).concat(['#ff3d81', '#00d0ff', '#7c5cff']).slice(0, 3);
   c.links = Array.isArray(c.links) ? c.links.map(l => {
@@ -420,6 +428,8 @@ function fill(){
   $('fRingSpin').checked = draft.ring.spin !== false;
   $('fRingGlow').checked = !!draft.ring.glow;
   $('fLink').value = draft.song.link || '';
+  $('fCardStyle').value = draft.card.style;
+  $('fCardStr').value = draft.card.strength;
   renderPfp(); renderLinks(); renderSong(); renderBg();
 }
 function bind(id, set){ $(id).addEventListener('input', e => { set(e.target.value); changed(); }); }
@@ -813,6 +823,9 @@ function renderBg(){
   $('bgRemove').hidden = !b;
   $('dimRow').hidden = !b;
   $('dimLabel').textContent = Math.round((draft.backgroundDim ?? 0.45) * 100) + '%';
+  $('cardStrRow').hidden = draft.card.style === 'solid';
+  $('cardStrName').textContent = draft.card.style === 'black' ? 'Darkness' : 'Glass strength';
+  $('cardStrLabel').textContent = Math.round(draft.card.strength * 100) + '%';
   const big = pending.background && b === pending.background.url && pending.background.blob.size > 12 * 1048576;
   $('bgHint').className = big ? 'hint warn' : 'hint';
   $('bgHint').textContent = big ? 'This file is big, so the site will load slowly on phones. A shorter or smaller video would be better.' : 'Image, GIF or short video.';
@@ -832,6 +845,14 @@ $('bgFile').addEventListener('change', async e => {
 });
 $('bgRemove').addEventListener('click', () => { draft.background = ''; draft.backgroundType = ''; dropPending('background'); renderBg(); changed(); });
 $('fDim').addEventListener('input', renderBg);
+$('fCardStyle').addEventListener('change', e => {
+  draft.card.style = e.target.value;
+  // sensible starting strength for each look
+  draft.card.strength = e.target.value === 'black' ? 0.5 : 0.35;
+  $('fCardStr').value = draft.card.strength;
+  renderBg(); changed();
+});
+$('fCardStr').addEventListener('input', e => { draft.card.strength = +e.target.value; renderBg(); changed(); });
 $('fVolume').addEventListener('input', renderSong);
 
 /* ---- files ---- */
