@@ -88,6 +88,12 @@ textarea{resize:vertical;min-height:64px}
 .bar .status.bad{color:var(--danger)}
 .bar .status.busy{color:var(--text)}
 
+.vault{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text)}
+.vault .vi{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#ff3d81,#7c5cff)}
+.vault .vt{flex:1;min-width:0}
+.vault .vt b{display:block;font-size:15px}
+.vault .vt span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.vault .go{color:var(--muted);font-size:22px}
 .overlay{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column}
 .overlay .otop{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));font-size:13px;color:var(--muted);background:#0b0b10;border-bottom:1px solid var(--line)}
 .overlay iframe{flex:1;width:100%;border:0;background:#07070b}
@@ -125,6 +131,14 @@ textarea{resize:vertical;min-height:64px}
 
   <!-- Editor -->
   <div id="editor" hidden>
+    <section class="card">
+      <a class="vault" id="vaultLink" href="themevault.html">
+        <span class="vi" aria-hidden="true">🗄</span>
+        <span class="vt"><b>ThemeVault</b><span>Add and edit your themes, wallpapers and widgets</span></span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+    </section>
+
     <section class="card">
       <h2>Profile</h2>
       <div class="row">
@@ -1067,6 +1081,10 @@ function watchLive(stamp){
   };
   liveTimer = setTimeout(check, 15000);
 }
+
+$('vaultLink').addEventListener('click', e => {
+  if (isDirty() && !confirm('You have unpublished changes here. Leave without publishing?')) e.preventDefault();
+});
 
 /* ============ app ============ */
 // Inside the Android app: hide the download link, and let the back button close the preview.

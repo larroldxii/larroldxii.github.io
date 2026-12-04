@@ -104,7 +104,7 @@ svg{display:block}
 .ov{position:absolute;inset:auto 0 0 0;padding:28px 11px 9px;background:linear-gradient(to top,rgba(0,0,0,.85),transparent);display:flex;flex-direction:column;gap:2px;z-index:2}
 .ov .tt{font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov .cc{font-size:11.5px;color:rgba(255,255,255,.72);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (hover:hover){
+@media (hover:hover) and (pointer:fine){
   .ov{opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease}
   .tile:hover .ov,.tile:focus-visible .ov{opacity:1;transform:none}
 }
@@ -308,8 +308,9 @@ footer a:hover{color:var(--text)}
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const isWeb = u => /^https?:\/\//i.test(String(u || '').trim());
-// local paths ("media/x.png") or web links only
-const safeSrc = u => typeof u === 'string' && u.trim() !== '' && !/^\s*[a-z][a-z0-9+.-]*:/i.test(u) || isWeb(u);
+const PREVIEW = new URLSearchParams(location.search).has('preview');
+// local paths ("media/x.png") or web links only (plus unsaved pictures inside the editor's preview)
+const safeSrc = u => typeof u === 'string' && u.trim() !== '' && !/^\s*[a-z][a-z0-9+.-]*:/i.test(u) || isWeb(u) || (PREVIEW && /^blob:/.test(u));
 const isVideo = u => /\.(mp4|webm|mov)(\?|#|$)/i.test(String(u || ''));
 // paths in ../config.json are relative to the bio page, one folder up
 const fromRoot = u => isWeb(u) ? u : '../' + String(u).replace(/^\.?\//, '');
@@ -336,7 +337,7 @@ const LOOK = {
 };
 
 let BIO = {}, DATA = { categories: [], items: [] }, ITEMS = [], CATS = [];
-const canHover = matchMedia('(hover:hover)').matches;
+const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const seen = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
   for (const e of entries) { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }
 }, { threshold: 0.5 }) : null;
@@ -652,13 +653,14 @@ function setup(){
 
   const name = c.name || pageName();
   const brand = $('brand'); brand.querySelector('b').textContent = name;
+  brand.firstElementChild.replaceWith(avatarEl());
   brand.querySelector('span:last-child').textContent = '· ' + pageName();
-  brand.querySelector('.ini').replaceWith(avatarEl());
   $('name').textContent = name;
   $('tagline').textContent = DATA.tagline || '';
 
   // banner uses your bio background
-  if (c.background) {
+  if (c.background && $('banner').dataset.src !== c.background) {
+    $('banner').replaceChildren(); $('banner').dataset.src = c.background;
     const vid = isVideo(c.background) || c.backgroundType === 'video';
     const b = document.createElement(vid ? 'video' : 'img');
     if (vid) { b.muted = true; b.loop = true; b.autoplay = true; b.playsInline = true; b.setAttribute('playsinline', ''); }
@@ -700,10 +702,7 @@ function setup(){
   if (shop) add('Shop', shop.url.trim(), true);
 }
 
-Promise.all([
-  fetch('../config.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
-  fetch('items.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-]).then(([bio, data]) => {
+function start(bio, data){
   BIO = bio || {};
   DATA = Object.assign({ categories: [], items: [] }, data || {});
   CATS = (Array.isArray(DATA.categories) ? DATA.categories : []).filter(c => c && c.id)
@@ -716,7 +715,23 @@ Promise.all([
   ITEMS.forEach(it => { if (!CATS.some(c => c.id === it.category)) it.category = 'other'; });
   setup();
   route();
-});
+}
+const bioReq = fetch('../config.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+if (PREVIEW) {
+  // The ThemeVault editor sends unsaved changes here.
+  bioReq.then(bio => {
+    addEventListener('message', e => {
+      if (e.origin === location.origin && e.data && e.data.type === 'vault-preview') {
+        const y = scrollY; start(bio, e.data.data);
+        if (!$('home').hidden) scrollTo(0, y);
+      }
+    });
+    parent.postMessage({ type: 'vault-preview-ready' }, location.origin);
+  });
+} else {
+  Promise.all([bioReq, fetch('items.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))])
+    .then(([bio, data]) => start(bio, data));
+}
 </script>
 </body>
 </html>

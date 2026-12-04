@@ -1,5 +1,6 @@
 {
   "_help": [
+    "EASIEST: use the ThemeVault editor in your bio editor app (or at /edit/themevault.html). The notes below are for editing this file by hand.",
     "HOW TO ADD SOMETHING: copy one of the items below, paste it after the last one (put a comma between items), and change the text.",
     "id: a short name with no spaces, used in the link (e.g. neon-ipod-theme). Every item needs a different id.",
     "category: rockbox, wallpaper or rainmeter (must match an id under categories).",
