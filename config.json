@@ -53,18 +53,27 @@
     {
       "label": "Pinharrisonlarrold | Gaming",
       "url": "https://www.tiktok.com/@pinharrisonlarrold?_r=1&_t=ZP-9BuIKUes2bG",
-      "icon": "tiktok"
+      "icon": "tiktok",
+      "display": "icon"
     },
     {
       "label": "Spotify Playlists",
       "url": "https://open.spotify.com/user/jnrmrn21?si=_dTerG30S3GXrBr-MDtraw&utm_source=copy-link&sci=spotify%3Acard-config%3A2vTHkyoZ7xjilkDJ6hmsyB",
-      "icon": "spotify"
+      "icon": "spotify",
+      "display": "icon"
     },
     {
       "label": "Discord - larroldxii",
       "url": "https://discord.com/users/277935793836785665",
-      "icon": "discord"
+      "icon": "discord",
+      "display": "icon"
+    },
+    {
+      "label": "Ko-fi",
+      "url": "https://ko-fi.com/larroldxii",
+      "icon": "kofi",
+      "display": "icon"
     }
   ],
-  "updated": "2026-12-04T04:54:11.014Z"
+  "updated": "2026-12-04T05:11:50.000Z"
 }
