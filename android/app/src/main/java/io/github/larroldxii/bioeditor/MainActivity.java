@@ -1,6 +1,7 @@
 package io.github.larroldxii.bioeditor;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
@@ -94,6 +95,10 @@ public class MainActivity extends Activity {
                 if (!hasExtensions && !mimes.isEmpty()) {
                     pick.putExtra(Intent.EXTRA_MIME_TYPES, mimes.toArray(new String[0]));
                 }
+                // Lets you select several pictures at once where the page allows it (ThemeVault).
+                if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                }
                 try {
                     startActivityForResult(Intent.createChooser(pick, "Choose a file"), PICK_FILE);
                 } catch (ActivityNotFoundException e) {
@@ -112,7 +117,7 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == PICK_FILE) {
             if (pendingPick != null) {
-                pendingPick.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+                pendingPick.onReceiveValue(pickedFiles(resultCode, data));
                 pendingPick = null;
             }
             return;
@@ -153,6 +158,22 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         web.destroy();
         super.onDestroy();
+    }
+
+    // One file comes back in getData(); several come back in getClipData().
+    private static Uri[] pickedFiles(int resultCode, Intent data) {
+        if (resultCode != RESULT_OK || data == null) return null;
+        ClipData clip = data.getClipData();
+        if (clip != null && clip.getItemCount() > 0) {
+            List<Uri> uris = new ArrayList<>();
+            for (int i = 0; i < clip.getItemCount(); i++) {
+                Uri u = clip.getItemAt(i).getUri();
+                if (u != null) uris.add(u);
+            }
+            if (!uris.isEmpty()) return uris.toArray(new Uri[0]);
+        }
+        Uri one = data.getData();
+        return one != null ? new Uri[] { one } : null;
     }
 
     private static boolean isSiteHost(String host) {

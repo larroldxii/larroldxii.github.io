@@ -14,11 +14,21 @@ android {
         versionName '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
     }
 
+    // One fixed key, so new versions install over the old app (and keep your access key).
+    // It's public in this repo: only install the app from your own release link.
+    signingConfigs {
+        release {
+            storeFile file('bioeditor.keystore')
+            storePassword 'bioeditor'
+            keyAlias 'bioeditor'
+            keyPassword 'bioeditor'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
-            // Signed with the build machine's debug key so it installs by tapping the APK.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
 

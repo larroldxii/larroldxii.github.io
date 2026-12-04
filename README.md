@@ -6,3 +6,6 @@ show up in the app without reinstalling.
 
 Pushing to this branch builds the APK on GitHub and publishes it at:
 https://github.com/larroldxii/larroldxii.github.io/releases/download/app/BioEditor.apk
+
+The APK is signed with `android/app/bioeditor.keystore`, so each new version installs over the old one
+and keeps the editor's access key. The key is public in this repo, so only install the app from the link above.
