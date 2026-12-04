@@ -316,7 +316,9 @@ function siteUrl(){
     ? 'https://' + name.toLowerCase() + '/'
     : 'https://' + owner.toLowerCase() + '.github.io/' + name + '/';
 }
-const media = p => !p || /^(https?:|blob:|data:)/i.test(p) ? p : SITE_ROOT + p;  // for showing files inside the editor
+// Files just published keep showing from this device until GitHub has put them on the live site.
+const shown = {};
+const media = p => shown[p] || (!p || /^(https?:|blob:|data:)/i.test(p) ? p : SITE_ROOT + p);  // for showing files inside the editor
 
 /* ============ GitHub API ============ */
 async function gh(path, { method = 'GET', body } = {}){
@@ -1064,7 +1066,11 @@ async function publish(){
     const commit = await gh(`/repos/${repo}/git/commits`, { method: 'POST', body: { message: 'Update bio site (editor)', tree: tree.sha, parents: [headSha] } });
     await gh(`/repos/${repo}/git/refs/heads/${branch}`, { method: 'PATCH', body: { sha: commit.sha } });
 
-    for (const k of Object.keys(pending)) dropPending(k);
+    const keep = new Set();
+    for (const [k, path] of [['avatar', out.avatar], ['background', out.background], ['cover', out.song.cover]]) {
+      if (pending[k] && uploads.some(u => u.path === path)) { shown[path] = pending[k].url; keep.add(k); }
+    }
+    for (const k of Object.keys(pending)) { if (keep.has(k)) delete pending[k]; else dropPending(k); }
     saved = normalize(out); draft = clone(saved);
     busy = false; fill(); changed();
     setStatus('Published. Going live in about a minute…', 'ok');

@@ -344,7 +344,9 @@ function isDirty(){
 const isPending = p => /^blob:/.test(p);
 const isVideo = p => /\.(mp4|webm|mov)(\?|#|$)/i.test(String(p || ''));
 const isGif = p => /\.gif(\?|#|$)/i.test(String(p || ''));
-const showUrl = p => !p || /^(https?:|blob:|data:)/i.test(p) ? p : SITE_ROOT + VAULT + '/' + String(p).replace(/^\.?\//, '');
+// Pictures just published keep showing from this device until GitHub has put them on the live site.
+const shown = {};
+const showUrl = p => shown[p] || (!p || /^(https?:|blob:|data:)/i.test(p) ? p : SITE_ROOT + VAULT + '/' + String(p).replace(/^\.?\//, ''));
 const catName = id => (draft.categories.find(c => c.id === id) || { name: 'Other' }).name;
 function slug(s){
   return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
@@ -783,7 +785,8 @@ async function publish(){
     const commit = await gh(`/repos/${repo}/git/commits`, { method: 'POST', body: { message: 'Update ThemeVault (editor)', tree: tree.sha, parents: [headSha] } });
     await gh(`/repos/${repo}/git/refs/heads/${branch}`, { method: 'PATCH', body: { sha: commit.sha } });
 
-    for (const k of files.keys()) URL.revokeObjectURL(k.split('#')[0]);
+    for (const [key, path] of done) shown[path] = key;
+    for (const k of files.keys()) if (!done.has(k)) URL.revokeObjectURL(k.split('#')[0]);
     files.clear();
     saved = normalize(final); draft = clone(saved);
     busy = false;
