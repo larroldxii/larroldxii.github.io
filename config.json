@@ -36,9 +36,14 @@
   },
   "links": [
     {
-      "label": "My Website",
+      "label": "My Workshop",
       "url": "https://www.l4rxilabs.xyz/",
       "icon": "shop"
+    },
+    {
+      "label": "My Ebay Store",
+      "url": "https://www.ebay.com/str/l4rximods",
+      "icon": "ebay"
     },
     {
       "label": "ThemeVault",
@@ -46,25 +51,20 @@
       "icon": "link"
     },
     {
-      "label": "Pinharrisonlarrold",
+      "label": "Pinharrisonlarrold | Gaming",
       "url": "https://www.tiktok.com/@pinharrisonlarrold?_r=1&_t=ZP-9BuIKUes2bG",
       "icon": "tiktok"
     },
     {
-      "label": "Spotify",
+      "label": "Spotify Playlists",
       "url": "https://open.spotify.com/user/jnrmrn21?si=_dTerG30S3GXrBr-MDtraw&utm_source=copy-link&sci=spotify%3Acard-config%3A2vTHkyoZ7xjilkDJ6hmsyB",
       "icon": "spotify"
     },
     {
-      "label": "Ebay Store",
-      "url": "https://www.ebay.com/str/l4rximods",
-      "icon": "ebay"
-    },
-    {
-      "label": "Discord",
+      "label": "Discord - larroldxii",
       "url": "https://discord.com/users/277935793836785665",
       "icon": "discord"
     }
   ],
-  "updated": "2026-12-04T04:44:25.516Z"
+  "updated": "2026-12-04T04:54:11.014Z"
 }
