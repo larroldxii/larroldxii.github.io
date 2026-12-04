@@ -17,6 +17,10 @@
     "spin": true,
     "glow": false
   },
+  "card": {
+    "style": "black",
+    "strength": 0.8
+  },
   "song": {
     "source": "link",
     "link": "https://open.spotify.com/track/3ByntaMiTCqhf58nxCpFKg?si=hkDaSRveSt-JX5u2XyjEMg&utm_source=copy-link",
@@ -57,5 +61,5 @@
       "icon": "discord"
     }
   ],
-  "updated": "2026-12-04T02:31:49.725Z"
+  "updated": "2026-12-04T02:36:15.436Z"
 }
