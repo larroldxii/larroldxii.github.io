@@ -36,14 +36,15 @@
   },
   "links": [
     {
-      "label": "My Workshop",
+      "label": "My Store",
       "url": "https://www.l4rxilabs.xyz/",
       "icon": "shop"
     },
     {
       "label": "My Ebay Store",
       "url": "https://www.ebay.com/str/l4rximods",
-      "icon": "ebay"
+      "icon": "ebay",
+      "display": "icon"
     },
     {
       "label": "ThemeVault",
@@ -59,8 +60,7 @@
     {
       "label": "Spotify Playlists",
       "url": "https://open.spotify.com/user/jnrmrn21?si=_dTerG30S3GXrBr-MDtraw&utm_source=copy-link&sci=spotify%3Acard-config%3A2vTHkyoZ7xjilkDJ6hmsyB",
-      "icon": "spotify",
-      "display": "icon"
+      "icon": "spotify"
     },
     {
       "label": "Discord - larroldxii",
@@ -75,5 +75,5 @@
       "display": "icon"
     }
   ],
-  "updated": "2026-12-04T05:11:50.000Z"
+  "updated": "2026-12-04T05:24:50.558Z"
 }
