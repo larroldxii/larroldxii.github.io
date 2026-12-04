@@ -69,6 +69,7 @@ textarea{resize:vertical;min-height:64px}
 .lrow .l-icon,.lrow .l-type{flex:1;min-width:0}
 .lrow .l-label,.lrow .l-value{flex:1;min-width:0}
 .lrow .tools{display:flex;gap:4px;flex:none}
+.lrow .l-disp-row{margin:10px 2px 2px;font-size:13.5px}
 .icon-btn{width:34px;height:38px;border-radius:8px;border:1px solid var(--line);background:#1c1c26;color:var(--text);font-size:15px;cursor:pointer;display:grid;place-items:center}
 .icon-btn:disabled{opacity:.3}
 .icon-btn.del{color:var(--danger)}
@@ -418,6 +419,7 @@ function normalize(cfg){
   c.links = Array.isArray(c.links) ? c.links.map(l => {
     const o = { label: l.label || '', icon: l.icon || 'link' };
     if (l.copy != null && l.copy !== '') o.copy = String(l.copy); else o.url = l.url || '';
+    if (l.display === 'icon') o.display = 'icon';
     return o;
   }) : [];
   return c;
@@ -538,10 +540,18 @@ function renderLinks(){
       </div>
       <div class="r2">
         <input class="l-value" aria-label="Link or text" autocapitalize="off" autocorrect="off" spellcheck="false">
-      </div>`;
+      </div>
+      <label class="check l-disp-row"><input type="checkbox" class="l-disp"> Icon only, under your bio</label>`;
     const q = s => row.querySelector(s);
     q('.l-icon').value = l.icon;
     q('.l-label').value = l.label;
+    q('.l-disp').checked = l.display === 'icon';
+    q('.l-label').placeholder = l.display === 'icon' ? 'Name (shows when you hold the icon)' : 'Button text';
+    q('.l-disp').addEventListener('change', e => {
+      if (e.target.checked) l.display = 'icon'; else delete l.display;
+      q('.l-label').placeholder = e.target.checked ? 'Name (shows when you hold the icon)' : 'Button text';
+      changed();
+    });
     q('.l-type').value = isCopy ? 'copy' : 'url';
     q('.l-value').value = isCopy ? l.copy : l.url;
     q('.l-value').placeholder = isCopy ? 'Text to copy, e.g. your username' : 'https://…';
@@ -928,7 +938,8 @@ function cleaned(c){
   const o = clone(c);
   o.name = o.name.trim(); o.bio = o.bio.trim();
   o.links = o.links.filter(l => (l.label || '').trim() || (l.url || l.copy || '').trim())
-    .map(l => l.copy != null ? { label: l.label.trim(), copy: l.copy.trim(), icon: l.icon } : { label: l.label.trim(), url: fixUrl(l.url), icon: l.icon });
+    .map(l => Object.assign(l.copy != null ? { label: l.label.trim(), copy: l.copy.trim(), icon: l.icon } : { label: l.label.trim(), url: fixUrl(l.url), icon: l.icon },
+      l.display === 'icon' ? { display: 'icon' } : {}));
   delete o.updated; delete o.enterText;
   return o;
 }

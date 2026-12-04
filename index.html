@@ -67,6 +67,14 @@ body.ready .card{opacity:1;transform:none}
 h1{font-size:20px;font-weight:750;letter-spacing:-.01em;text-shadow:0 0 28px color-mix(in srgb,var(--accent) 55%,transparent)}
 .bio{color:var(--muted);font-size:13.5px;line-height:1.4;margin:4px 0 0;white-space:pre-line}
 .bio:empty{display:none}
+/* icon-only links under the bio */
+.socials{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:10px}
+.socials:empty{display:none}
+.social{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:0;background:none;color:var(--text);cursor:pointer;text-decoration:none;
+  transition:transform .2s ease,background .2s ease}
+.social:hover,.social:focus-visible{background:rgba(255,255,255,.1);transform:translateY(-2px);outline:none}
+.social .ic{width:22px;height:22px;display:grid;place-items:center}
+.social svg,.social img{width:22px;height:22px;display:block}
 .stack{margin-top:16px}
 
 /* ---------- mini player ---------- */
@@ -137,6 +145,7 @@ h1{font-size:20px;font-weight:750;letter-spacing:-.01em;text-shadow:0 0 28px col
     <div class="avatar" id="avatar"></div>
     <h1 id="name"></h1>
     <p class="bio" id="bio"></p>
+    <nav class="socials" id="socials" aria-label="Social links"></nav>
 
     <div class="stack">
     <div class="mini hidden" id="mini">
@@ -260,13 +269,14 @@ function render(cfg){
     $('bg').prepend(el);
   }
 
-  // links
-  $('links').replaceChildren();
+  // links: full buttons, or just an icon in the row under the bio (display: "icon")
+  $('links').replaceChildren(); $('socials').replaceChildren();
   for (const l of c.links || []) {
     const isCopy = l.copy != null && l.copy !== '';
     if (!isCopy && !safeUrl(l.url)) continue;
+    const iconOnly = l.display === 'icon';
     const el = document.createElement(isCopy ? 'button' : 'a');
-    el.className = 'link';
+    el.className = iconOnly ? 'social' : 'link';
     if (isCopy) { el.type = 'button'; el.addEventListener('click', () => copyText(l.copy)); }
     else { el.href = l.url.trim(); if (!/^(mailto|tel):/i.test(l.url)) { el.target = '_blank'; el.rel = 'noopener noreferrer'; } }
     const ic = document.createElement('span'); ic.className = 'ic';
@@ -277,6 +287,13 @@ function render(cfg){
       img.onerror = () => { ic.innerHTML = ICONS.link; };
       img.src = 'https://cdn.simpleicons.org/' + key + '/ffffff';
       ic.appendChild(img);
+    }
+    if (iconOnly) {
+      const name = l.label || (l.icon || 'Link').replace(/^./, ch => ch.toUpperCase());
+      el.setAttribute('aria-label', isCopy ? 'Copy ' + name : name); el.title = name;
+      el.append(ic);
+      $('socials').appendChild(el);
+      continue;
     }
     const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = l.label || '';
     const end = document.createElement('span'); end.className = 'end'; end.innerHTML = isCopy ? ICONS.copy : ICONS.arrow;
