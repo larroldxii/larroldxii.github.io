@@ -1,7 +1,7 @@
 # Bio Editor (Android app)
 
 This branch holds the Android app for editing the bio site. It isn't part of the website.
-The app opens https://larroldxii.github.io/edit/ full screen, so editor updates on the site
+The app opens the site editor (biolinks.l4rxilabs.xyz/edit, also larroldxii.github.io/edit) full screen, so editor updates on the site
 show up in the app without reinstalling.
 
 Pushing to this branch builds the APK on GitHub and publishes it at:

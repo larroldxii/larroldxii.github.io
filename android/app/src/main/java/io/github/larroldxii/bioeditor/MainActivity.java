@@ -19,12 +19,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bio Editor: opens the site editor (https://larroldxii.github.io/edit/) full screen.
+ * Bio Editor: opens the site editor (https://biolinks.l4rxilabs.xyz/edit/, also reachable at
+ * https://larroldxii.github.io/edit/) full screen.
  * The editor itself is the web page, so changes to it show up here without a new APK.
  */
 public class MainActivity extends Activity {
+    // Opens the github.io address; once the site uses its custom domain, GitHub forwards there.
     private static final String HOME = "https://larroldxii.github.io/edit/";
-    private static final String HOST = "larroldxii.github.io";
+    private static final String[] HOSTS = { "larroldxii.github.io", "biolinks.l4rxilabs.xyz" };
     private static final int PICK_FILE = 1001;
     private static final int BG = Color.parseColor("#0b0b10");
 
@@ -57,7 +59,7 @@ public class MainActivity extends Activity {
                 if (!req.isForMainFrame()) return false;
                 Uri u = req.getUrl();
                 String path = u.getPath() == null ? "" : u.getPath();
-                if (HOST.equalsIgnoreCase(u.getHost()) && path.startsWith("/edit")) return false;
+                if (isSiteHost(u.getHost()) && path.startsWith("/edit")) return false;
                 openExternal(u);                // site, GitHub, etc. open in the browser
                 return true;
             }
@@ -151,6 +153,12 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         web.destroy();
         super.onDestroy();
+    }
+
+    private static boolean isSiteHost(String host) {
+        if (host == null) return false;
+        for (String h : HOSTS) if (h.equalsIgnoreCase(host)) return true;
+        return false;
     }
 
     private void openExternal(Uri u) {
