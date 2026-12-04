@@ -41,6 +41,11 @@
       "icon": "shop"
     },
     {
+      "label": "ThemeVault",
+      "url": "https://biolinks.l4rxilabs.xyz/themevault/",
+      "icon": "link"
+    },
+    {
       "label": "Pinharrisonlarrold",
       "url": "https://www.tiktok.com/@pinharrisonlarrold?_r=1&_t=ZP-9BuIKUes2bG",
       "icon": "tiktok"
@@ -61,5 +66,5 @@
       "icon": "discord"
     }
   ],
-  "updated": "2026-12-04T03:24:40.540Z"
+  "updated": "2026-12-04T03:44:23.000Z"
 }

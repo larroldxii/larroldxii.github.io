@@ -1,0 +1,111 @@
+{
+  "_help": [
+    "HOW TO ADD SOMETHING: copy one of the items below, paste it after the last one (put a comma between items), and change the text.",
+    "id: a short name with no spaces, used in the link (e.g. neon-ipod-theme). Every item needs a different id.",
+    "category: rockbox, wallpaper or rainmeter (must match an id under categories).",
+    "date: YYYY-MM-DD. Newest shows first.",
+    "images: upload pictures or .mp4 previews into the themevault/media folder, then list them like \"media/my-theme-1.png\". The first one is the cover.",
+    "kofi: the link to that item on Ko-fi (open the item on Ko-fi, tap Share, copy the link). If you leave it empty, the button goes to your main Ko-fi link below.",
+    "workshop: optional Steam Workshop link for Wallpaper Engine items.",
+    "details: any extra rows you want in the info box, like \"Works with\" or \"Size\".",
+    "pinned: true keeps an item at the top. hidden: true hides it without deleting it.",
+    "Delete the example items (\"example\": true) once you add your own."
+  ],
+
+  "title": "ThemeVault",
+  "tagline": "Free Rockbox themes, Wallpaper Engine wallpapers and Rainmeter widgets",
+  "kofi": "https://ko-fi.com/larroldxii",
+
+  "categories": [
+    { "id": "rockbox",   "name": "Rockbox Themes",   "about": "Themes for iPods running Rockbox. Unzip into the root of your iPod, then pick the theme in Settings → Theme Settings." },
+    { "id": "wallpaper", "name": "Wallpaper Engine", "about": "Animated wallpapers for Wallpaper Engine on Steam." },
+    { "id": "rainmeter", "name": "Rainmeter Widgets", "about": "Desktop widgets for Rainmeter. Double-click the .rmskin file to install." }
+  ],
+
+  "items": [
+    {
+      "id": "example-rockbox-theme",
+      "example": true,
+      "title": "Example Rockbox Theme",
+      "category": "rockbox",
+      "date": "2026-12-03",
+      "summary": "A clean dark theme for the iPod Classic.",
+      "description": "Write about your theme here: what it looks like, what's included, and anything people should know before installing.\n\nHow to install:\n1. Download the .zip\n2. Unzip it into the root of your iPod\n3. Settings → Theme Settings → pick the theme",
+      "images": [],
+      "tags": ["iPod Classic", "dark", "320x240"],
+      "details": { "Works with": "iPod Classic 6th / 7th gen", "Version": "1.0", "File": ".zip" },
+      "kofi": "",
+      "workshop": ""
+    },
+    {
+      "id": "example-rockbox-theme-2",
+      "example": true,
+      "title": "Example Album Art Theme",
+      "category": "rockbox",
+      "date": "2026-11-20",
+      "summary": "Big album art on the Now Playing screen.",
+      "description": "Another example. Replace this with one of your themes.",
+      "images": [],
+      "tags": ["iPod Video", "album art"],
+      "details": { "Works with": "iPod Video 5th / 5.5 gen", "Version": "1.2", "File": ".zip" },
+      "kofi": "",
+      "workshop": ""
+    },
+    {
+      "id": "example-wallpaper",
+      "example": true,
+      "title": "Example Live Wallpaper",
+      "category": "wallpaper",
+      "date": "2026-12-01",
+      "summary": "A looping animated wallpaper.",
+      "description": "Describe your wallpaper here. Tip: put a short .mp4 preview first in images so it plays when people hover over it.",
+      "images": [],
+      "tags": ["animated", "4K", "dark"],
+      "details": { "Type": "Video", "Resolution": "3840 × 2160", "Audio reactive": "No" },
+      "kofi": "",
+      "workshop": "https://steamcommunity.com/app/431960/workshop/"
+    },
+    {
+      "id": "example-wallpaper-2",
+      "example": true,
+      "title": "Example Scene Wallpaper",
+      "category": "wallpaper",
+      "date": "2026-11-12",
+      "summary": "A scene wallpaper with a clock.",
+      "description": "Another example. Replace this with one of your wallpapers.",
+      "images": [],
+      "tags": ["scene", "clock"],
+      "details": { "Type": "Scene", "Resolution": "2560 × 1440" },
+      "kofi": "",
+      "workshop": ""
+    },
+    {
+      "id": "example-rainmeter",
+      "example": true,
+      "title": "Example Rainmeter Widget",
+      "category": "rainmeter",
+      "date": "2026-11-28",
+      "summary": "Clock, weather and now playing.",
+      "description": "Describe your widget here: what it shows, what it needs (like a music player plugin), and how to set it up.",
+      "images": [],
+      "tags": ["clock", "music", "minimal"],
+      "details": { "Requires": "Rainmeter 4.5+", "Version": "1.0", "File": ".rmskin" },
+      "kofi": "",
+      "workshop": ""
+    },
+    {
+      "id": "example-rainmeter-2",
+      "example": true,
+      "title": "Example System Monitor",
+      "category": "rainmeter",
+      "date": "2026-10-30",
+      "summary": "CPU, RAM and network meters.",
+      "description": "Another example. Replace this with one of your widgets.",
+      "images": [],
+      "tags": ["system", "monitor"],
+      "details": { "Requires": "Rainmeter 4.5+", "Version": "2.0", "File": ".rmskin" },
+      "kofi": "",
+      "workshop": ""
+    }
+  ]
+}
