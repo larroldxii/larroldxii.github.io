@@ -312,8 +312,13 @@ const PREVIEW = new URLSearchParams(location.search).has('preview');
 // local paths ("media/x.png") or web links only (plus unsaved pictures inside the editor's preview)
 const safeSrc = u => typeof u === 'string' && u.trim() !== '' && !/^\s*[a-z][a-z0-9+.-]*:/i.test(u) || isWeb(u) || (PREVIEW && /^blob:/.test(u));
 const isVideo = u => /\.(mp4|webm|mov)(\?|#|$)/i.test(String(u || ''));
-// paths in ../config.json are relative to the bio page, one folder up
-const fromRoot = u => isWeb(u) ? u : '../' + String(u).replace(/^\.?\//, '');
+// Where this page's files live: normally this folder. The copy at l4rxivault.xyz sets
+// window.VAULT_ROOT so it loads items, pictures and your bio details from the bio site.
+const VAULT = new URL(window.VAULT_ROOT || './', location.href).href;
+const BIO_ROOT = new URL('../', VAULT).href;
+const inVault = u => isWeb(u) || /^blob:/.test(u) ? u : new URL(String(u).replace(/^\.?\//, ''), VAULT).href;
+// paths in config.json are relative to the bio page, one folder up
+const fromRoot = u => isWeb(u) ? u : BIO_ROOT + String(u).replace(/^\.?\//, '');
 
 const ICON = {
   rockbox: '<svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="3" width="40" height="58" rx="7"/><rect x="10" y="9" width="28" height="20" rx="2" fill="currentColor" fill-opacity=".25"/><circle cx="24" cy="45" r="10"/><circle cx="24" cy="45" r="3.5"/></svg>',
@@ -352,7 +357,7 @@ const fmtDate = d => d ? d.toLocaleDateString('en-US', { month: 'short', day: 'n
 const pageName = () => DATA.title || 'ThemeVault';
 const catOf = id => CATS.find(c => c.id === id) || { id: 'other', name: 'Other', short: 'Other' };
 const lookOf = id => LOOK[id] || LOOK.other;
-const media = it => (Array.isArray(it.images) ? it.images : []).filter(safeSrc);
+const media = it => (Array.isArray(it.images) ? it.images : []).filter(safeSrc).map(inVault);
 
 function toast(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -697,7 +702,7 @@ function setup(){
   $('copy').textContent = '© ' + new Date().getFullYear() + ' ' + name;
   const fl = $('flinks'); fl.replaceChildren();
   const add = (label, url, ext) => { const a = el('a', '', label); a.href = url; if (ext) { a.target = '_blank'; a.rel = 'noopener'; } fl.appendChild(a); };
-  add('My links', '../');
+  add('My links', BIO_ROOT);
   if (isWeb(DATA.kofi)) add('Ko-fi', DATA.kofi.trim(), true);
   if (shop) add('Shop', shop.url.trim(), true);
 }
@@ -716,7 +721,8 @@ function start(bio, data){
   setup();
   route();
 }
-const bioReq = fetch('../config.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+$('toBio').href = BIO_ROOT;
+const bioReq = fetch(BIO_ROOT + 'config.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 if (PREVIEW) {
   // The ThemeVault editor sends unsaved changes here.
   bioReq.then(bio => {
@@ -729,7 +735,7 @@ if (PREVIEW) {
     parent.postMessage({ type: 'vault-preview-ready' }, location.origin);
   });
 } else {
-  Promise.all([bioReq, fetch('items.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))])
+  Promise.all([bioReq, fetch(VAULT + 'items.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))])
     .then(([bio, data]) => start(bio, data));
 }
 </script>
