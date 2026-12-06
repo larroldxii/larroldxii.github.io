@@ -36,10 +36,9 @@
   },
   "links": [
     {
-      "label": "My Store",
+      "label": "My Shop",
       "url": "https://www.l4rxilabs.xyz/",
-      "icon": "shop",
-      "display": "icon"
+      "icon": "shop"
     },
     {
       "label": "My Ebay Store",
@@ -76,5 +75,5 @@
       "display": "icon"
     }
   ],
-  "updated": "2026-12-06T01:22:17.146Z"
+  "updated": "2026-12-06T02:40:07.619Z"
 }
