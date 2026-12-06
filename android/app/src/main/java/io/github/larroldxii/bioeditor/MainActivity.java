@@ -20,14 +20,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bio Editor: opens the site editor (https://biolinks.l4rxilabs.xyz/edit/, also reachable at
+ * Bio Editor: opens the site editor (https://bio.l4rxivault.xyz/edit/, also reachable at
  * https://larroldxii.github.io/edit/) full screen.
  * The editor itself is the web page, so changes to it show up here without a new APK.
  */
 public class MainActivity extends Activity {
-    // Opens the github.io address; once the site uses its custom domain, GitHub forwards there.
+    // Opens the github.io address; GitHub forwards it to the site's current custom domain.
     private static final String HOME = "https://larroldxii.github.io/edit/";
-    private static final String[] HOSTS = { "larroldxii.github.io", "biolinks.l4rxilabs.xyz" };
+    // The editor may live on github.io or on any address under these domains.
+    private static final String GITHUB_HOST = "larroldxii.github.io";
+    private static final String[] DOMAINS = { "l4rxivault.xyz", "l4rxilabs.xyz" };
     private static final int PICK_FILE = 1001;
     private static final int BG = Color.parseColor("#0b0b10");
 
@@ -178,7 +180,9 @@ public class MainActivity extends Activity {
 
     private static boolean isSiteHost(String host) {
         if (host == null) return false;
-        for (String h : HOSTS) if (h.equalsIgnoreCase(host)) return true;
+        String h = host.toLowerCase(java.util.Locale.ROOT);
+        if (h.equals(GITHUB_HOST)) return true;
+        for (String d : DOMAINS) if (h.equals(d) || h.endsWith("." + d)) return true;
         return false;
     }
 
