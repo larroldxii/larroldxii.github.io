@@ -6,7 +6,7 @@
 <script>
 // ThemeVault's address is l4rxivault.xyz: send visitors of the old /themevault link there.
 // The editor's preview (?preview) and the l4rxivault.xyz page itself (VAULT_ROOT) stay here.
-if (!window.VAULT_ROOT && !/[?&]preview\b/.test(location.search) && /(^|\.)l4rxilabs\.xyz$|\.github\.io$/i.test(location.hostname))
+if (!window.VAULT_ROOT && !/[?&]preview\b/.test(location.search) && /(^|\.)l4rxilabs\.xyz$|\.github\.io$|^bio\.l4rxivault\.xyz$/i.test(location.hostname))
   location.replace('https://l4rxivault.xyz/' + location.hash);
 </script>
 <!-- Your items live in items.json (same folder). Add pictures to the media/ folder.
