@@ -62,7 +62,7 @@ svg{display:block}
 .banner{position:relative;height:200px;overflow:hidden;background:#0d0d14}
 .banner img,.banner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.75)}
 .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 35%,var(--bg))}
-.profile{position:relative;margin-top:-58px;z-index:2;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.profile{position:relative;margin-top:-88px;z-index:2;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .avatar{--ring-w:3px;--ring-bg:var(--accent);width:96px;height:96px;flex:none;position:relative;isolation:isolate}
 .avatar::before{content:"";position:absolute;inset:calc(-1 * var(--ring-w));border-radius:50%;z-index:-1;background:var(--ring-bg)}
 .avatar.spin::before{animation:spin 6s linear infinite}
@@ -207,7 +207,7 @@ footer a:hover{color:var(--text)}
   :root{--row:92px}
   .wrap{padding:0 12px}
   .banner{height:140px}
-  .profile{margin-top:-46px;gap:12px}
+  .profile{margin-top:-74px;gap:12px}
   .avatar{width:78px;height:78px}
   .pinfo h1{font-size:22px}
   .pactions{width:100%}
@@ -696,16 +696,11 @@ function setup(){
   const s2 = el('span'); s2.append(el('b', '', String(CATS.length)), CATS.length === 1 ? ' category' : ' categories');
   st.append(s1, s2);
 
-  // header buttons: Ko-fi, plus your shop link from the bio page
+  // header button: Ko-fi
   const pa = $('pactions'); pa.replaceChildren();
   if (isWeb(DATA.kofi)) {
     const k = el('a', 'btn primary'); k.innerHTML = ICON.kofi; k.append('Ko-fi');
     k.href = DATA.kofi.trim(); k.target = '_blank'; k.rel = 'noopener'; pa.appendChild(k);
-  }
-  const shop = (c.links || []).find(l => l && l.icon === 'shop' && isWeb(l.url));
-  if (shop) {
-    const s = el('a', 'btn'); s.innerHTML = ICON.shop; s.append('Shop');
-    s.href = shop.url.trim(); s.target = '_blank'; s.rel = 'noopener'; pa.appendChild(s);
   }
 
   // footer
@@ -714,7 +709,6 @@ function setup(){
   const add = (label, url, ext) => { const a = el('a', '', label); a.href = url; if (ext) { a.target = '_blank'; a.rel = 'noopener'; } fl.appendChild(a); };
   add('My links', BIO_ROOT);
   if (isWeb(DATA.kofi)) add('Ko-fi', DATA.kofi.trim(), true);
-  if (shop) add('Shop', shop.url.trim(), true);
 }
 
 function start(bio, data){
