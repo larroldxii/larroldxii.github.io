@@ -47,7 +47,7 @@
       "display": "icon"
     },
     {
-      "label": "My Vault For Themes",
+      "label": "Theme Vault",
       "url": "https://l4rxivault.xyz/",
       "icon": "link"
     },
@@ -73,7 +73,13 @@
       "url": "https://ko-fi.com/larroldxii",
       "icon": "kofi",
       "display": "icon"
+    },
+    {
+      "label": "Larrold",
+      "url": "https://steamcommunity.com/id/larroldxii/",
+      "icon": "steam",
+      "display": "icon"
     }
   ],
-  "updated": "2026-12-06T02:40:07.619Z"
+  "updated": "2026-12-06T02:41:09.149Z"
 }
