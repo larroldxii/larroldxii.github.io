@@ -12,17 +12,26 @@
     "pinned: true keeps an item at the top. hidden: true hides it without deleting it.",
     "Delete the example items (\"example\": true) once you add your own."
   ],
-
   "title": "ThemeVault",
-  "tagline": "Free Rockbox themes, Wallpaper Engine wallpapers and Rainmeter widgets",
+  "tagline": "Rockbox themes, Wallpaper Engine wallpapers, Rainmeter widgets & more",
   "kofi": "https://ko-fi.com/larroldxii",
-
   "categories": [
-    { "id": "rockbox",   "name": "Rockbox Themes",   "about": "Themes for iPods running Rockbox. Unzip into the root of your iPod, then pick the theme in Settings → Theme Settings." },
-    { "id": "wallpaper", "name": "Wallpaper Engine", "about": "Animated wallpapers for Wallpaper Engine on Steam." },
-    { "id": "rainmeter", "name": "Rainmeter Widgets", "about": "Desktop widgets for Rainmeter. Double-click the .rmskin file to install." }
+    {
+      "id": "wallpaper",
+      "name": "Wallpaper Engine",
+      "about": "Animated wallpapers for Wallpaper Engine on Steam."
+    },
+    {
+      "id": "rainmeter",
+      "name": "Rainmeter Widgets",
+      "about": "Desktop widgets for Rainmeter. Double-click the .rmskin file to install."
+    },
+    {
+      "id": "rockbox",
+      "name": "Rockbox Themes",
+      "about": "Themes for iPods running Rockbox. Unzip into the root of your iPod, then pick the theme in Settings → Theme Settings."
+    }
   ],
-
   "items": [
     {
       "id": "example-rockbox-theme",
@@ -33,8 +42,16 @@
       "summary": "A clean dark theme for the iPod Classic.",
       "description": "Write about your theme here: what it looks like, what's included, and anything people should know before installing.\n\nHow to install:\n1. Download the .zip\n2. Unzip it into the root of your iPod\n3. Settings → Theme Settings → pick the theme",
       "images": [],
-      "tags": ["iPod Classic", "dark", "320x240"],
-      "details": { "Works with": "iPod Classic 6th / 7th gen", "Version": "1.0", "File": ".zip" },
+      "tags": [
+        "iPod Classic",
+        "dark",
+        "320x240"
+      ],
+      "details": {
+        "Works with": "iPod Classic 6th / 7th gen",
+        "Version": "1.0",
+        "File": ".zip"
+      },
       "kofi": "",
       "workshop": ""
     },
@@ -47,8 +64,15 @@
       "summary": "Big album art on the Now Playing screen.",
       "description": "Another example. Replace this with one of your themes.",
       "images": [],
-      "tags": ["iPod Video", "album art"],
-      "details": { "Works with": "iPod Video 5th / 5.5 gen", "Version": "1.2", "File": ".zip" },
+      "tags": [
+        "iPod Video",
+        "album art"
+      ],
+      "details": {
+        "Works with": "iPod Video 5th / 5.5 gen",
+        "Version": "1.2",
+        "File": ".zip"
+      },
       "kofi": "",
       "workshop": ""
     },
@@ -61,8 +85,16 @@
       "summary": "A looping animated wallpaper.",
       "description": "Describe your wallpaper here. Tip: put a short .mp4 preview first in images so it plays when people hover over it.",
       "images": [],
-      "tags": ["animated", "4K", "dark"],
-      "details": { "Type": "Video", "Resolution": "3840 × 2160", "Audio reactive": "No" },
+      "tags": [
+        "animated",
+        "4K",
+        "dark"
+      ],
+      "details": {
+        "Type": "Video",
+        "Resolution": "3840 × 2160",
+        "Audio reactive": "No"
+      },
       "kofi": "",
       "workshop": "https://steamcommunity.com/app/431960/workshop/"
     },
@@ -75,8 +107,14 @@
       "summary": "A scene wallpaper with a clock.",
       "description": "Another example. Replace this with one of your wallpapers.",
       "images": [],
-      "tags": ["scene", "clock"],
-      "details": { "Type": "Scene", "Resolution": "2560 × 1440" },
+      "tags": [
+        "scene",
+        "clock"
+      ],
+      "details": {
+        "Type": "Scene",
+        "Resolution": "2560 × 1440"
+      },
       "kofi": "",
       "workshop": ""
     },
@@ -89,8 +127,16 @@
       "summary": "Clock, weather and now playing.",
       "description": "Describe your widget here: what it shows, what it needs (like a music player plugin), and how to set it up.",
       "images": [],
-      "tags": ["clock", "music", "minimal"],
-      "details": { "Requires": "Rainmeter 4.5+", "Version": "1.0", "File": ".rmskin" },
+      "tags": [
+        "clock",
+        "music",
+        "minimal"
+      ],
+      "details": {
+        "Requires": "Rainmeter 4.5+",
+        "Version": "1.0",
+        "File": ".rmskin"
+      },
       "kofi": "",
       "workshop": ""
     },
@@ -103,10 +149,18 @@
       "summary": "CPU, RAM and network meters.",
       "description": "Another example. Replace this with one of your widgets.",
       "images": [],
-      "tags": ["system", "monitor"],
-      "details": { "Requires": "Rainmeter 4.5+", "Version": "2.0", "File": ".rmskin" },
+      "tags": [
+        "system",
+        "monitor"
+      ],
+      "details": {
+        "Requires": "Rainmeter 4.5+",
+        "Version": "2.0",
+        "File": ".rmskin"
+      },
       "kofi": "",
       "workshop": ""
     }
-  ]
+  ],
+  "updated": "2026-12-06T00:57:08.387Z"
 }
