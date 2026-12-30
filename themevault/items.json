@@ -6,11 +6,13 @@
     "category: rockbox, wallpaper or rainmeter (must match an id under categories).",
     "date: YYYY-MM-DD. Newest shows first.",
     "images: upload pictures or .mp4 previews into the themevault/media folder, then list them like \"media/my-theme-1.png\". The first one is the cover.",
-    "kofi: the link to that item on Ko-fi (open the item on Ko-fi, tap Share, copy the link). If you leave it empty, the button goes to your main Ko-fi link below.",
+    "kofi: the link to that item on Ko-fi (open the item on Ko-fi, tap Share, copy the link). If you leave it empty, the button goes to your main Ko-fi link below (free items only).",
+    "cost: the price as a number, like 4.99. Leave it out for free items. Paid items need their own kofi link, or they show 'Coming soon'.",
+    "currency (next to the main kofi link): like USD or EUR. terms: a note shown under every Buy button.",
     "workshop: optional Steam Workshop link for Wallpaper Engine items.",
     "details: any extra rows you want in the info box, like \"Works with\" or \"Size\".",
     "pinned: true keeps an item at the top. hidden: true hides it without deleting it.",
-    "Delete the example items (\"example\": true) once you add your own."
+    "The example items (\"example\": true) disappear from the page once you add your own. You can delete them any time."
   ],
   "title": "ThemeVault",
   "tagline": "Rockbox themes, Wallpaper Engine wallpapers, Rainmeter widgets & more",

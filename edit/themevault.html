@@ -59,7 +59,7 @@ textarea{resize:vertical;min-height:64px}
 /* item list */
 .filter{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 12px}
 .filter::-webkit-scrollbar{display:none}
-.filter button{flex:none;border:1px solid var(--line);background:#111118;color:var(--muted);font:600 13px inherit;font-family:inherit;padding:7px 11px;border-radius:99px;cursor:pointer}
+.filter button{flex:none;border:1px solid var(--line);background:#111118;color:var(--muted);font-size:13px;font-weight:600;font-family:inherit;padding:7px 11px;border-radius:99px;cursor:pointer}
 .filter button.on{background:#262634;color:var(--text);border-color:#3a3a4a}
 .irow{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:12px;border:1px solid var(--line);background:#111118;margin-bottom:8px;cursor:pointer;text-align:left;color:var(--text);font-family:inherit}
 .irow:hover{border-color:#3a3a4a}
@@ -145,7 +145,12 @@ textarea{resize:vertical;min-height:64px}
       <label>Page name<input id="pTitle" maxlength="40" placeholder="ThemeVault"></label>
       <label>Tagline<textarea id="pTagline" rows="2" maxlength="200"></textarea></label>
       <label>Ko-fi link<input id="pKofi" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://ko-fi.com/yourname"></label>
-      <p class="hint">Used for the Ko-fi button at the top, and for any upload that doesn't have its own Ko-fi link. Your name, photo, banner and colors come from the bio editor.</p>
+      <p class="hint">Used for the Ko-fi button at the top, and for any free upload that doesn't have its own link. Your name, photo, banner and colors come from the bio editor.</p>
+      <div class="sub">Selling</div>
+      <label>Currency<select id="pCurrency"></select></label>
+      <p class="hint" style="margin-top:-6px">Use the same currency as your Ko-fi shop.</p>
+      <label>Note for buyers (optional)<textarea id="pTerms" rows="3" maxlength="600" placeholder="What buyers may do with the file, refunds, how to get help…"></textarea></label>
+      <p class="hint" style="margin-top:-6px">Shows under the Buy button on everything that has a price.</p>
     </section>
   </div>
 </main>
@@ -178,11 +183,13 @@ textarea{resize:vertical;min-height:64px}
     </section>
 
     <section class="card">
-      <h2>Download</h2>
+      <h2>Price &amp; download</h2>
+      <label>Price<input id="iCost" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="Leave empty if it's free"></label>
+      <p class="hint" style="margin-top:-6px" id="costHint"></p>
       <label>Ko-fi link for this upload<input id="iKofi" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://ko-fi.com/s/…"></label>
       <p class="hint" style="margin-top:-6px" id="kofiHint">On Ko-fi, open the item, tap Share and copy the link. Leave it empty to use your main Ko-fi link.</p>
       <label>Steam Workshop link (optional)<input id="iWorkshop" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://steamcommunity.com/sharedfiles/…"></label>
-      <label>Price note<input id="iPrice" maxlength="60" placeholder="Free · tips are optional"></label>
+      <label>Small text under the button (optional)<input id="iPrice" maxlength="60" placeholder="Free · tips are optional"></label>
     </section>
 
     <section class="card">
@@ -222,6 +229,13 @@ const API = 'https://api.github.com';
 const KEY_TOKEN = 'bioEditor.token', KEY_REPO = 'bioEditor.repo';   // shared with the bio editor
 const SITE_ROOT = new URL('../', location.href).href;               // this page lives at /edit/
 const VAULT = 'themevault';
+const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'JPY', 'MXN', 'BRL', 'PHP', 'SGD', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN'];
+// "4,99", "$4.99" and "4.99" all become 4.99. Empty or 0 is free. NaN means it isn't a price.
+function toCost(v){
+  const s = String(v == null ? '' : v).replace(/[\s$€£¥]/g, '').replace(/^(\d+),(\d{1,2})$/, '$1.$2');
+  if (!s) return 0;
+  return /^\d*\.?\d+$|^\d+\.$/.test(s) ? Math.round(parseFloat(s) * 100) / 100 : NaN;
+}
 const clone = o => JSON.parse(JSON.stringify(o));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const CAT_EMOJI = { rockbox: '🎵', wallpaper: '🖼', rainmeter: '📊' };
@@ -329,11 +343,13 @@ function cleaned(d){
     for (const [k, v] of Object.entries(it.details || {})) { const kk = String(k).trim(); if (kk && String(v).trim()) det[kk] = String(v).trim(); }
     it.details = det;
     it.kofi = fixUrl(it.kofi); it.workshop = fixUrl(it.workshop);
+    it.cost = toCost(it.cost); if (!(it.cost > 0)) delete it.cost;
     for (const k of ['price']) { if (typeof it[k] === 'string') { it[k] = it[k].trim(); if (!it[k]) delete it[k]; } }
     for (const k of ['pinned', 'hidden']) if (!it[k]) delete it[k];
     delete it._new;
     return it;
   });
+  o.terms = (o.terms || '').trim(); if (!o.terms) delete o.terms;
   delete o.updated;
   return o;
 }
@@ -392,7 +408,13 @@ function fillPage(){
   $('pTitle').value = draft.title || '';
   $('pTagline').value = draft.tagline || '';
   $('pKofi').value = draft.kofi || '';
+  const cur = draft.currency || 'USD';
+  $('pCurrency').replaceChildren(...[...new Set([...CURRENCIES, cur])].map(c => new Option(c, c)));
+  $('pCurrency').value = cur;
+  $('pTerms').value = draft.terms || '';
 }
+$('pCurrency').addEventListener('change', e => { draft.currency = e.target.value; changed(); });
+$('pTerms').addEventListener('input', e => { draft.terms = e.target.value; changed(); });
 $('pTitle').addEventListener('input', e => { draft.title = e.target.value; changed(); });
 $('pTagline').addEventListener('input', e => { draft.tagline = e.target.value; changed(); });
 $('pKofi').addEventListener('input', e => { draft.kofi = e.target.value; changed(); });
@@ -486,6 +508,7 @@ function renderItems(){
     s.textContent = catName(it.category) + ' · ' + fmtDate(it.date) + ' · ' + (it.images.length === 1 ? '1 picture' : it.images.length + ' pictures');
     meta.append(b, s);
     const flags = [];
+    if (toCost(it.cost) > 0) flags.push([toCost(it.cost) + ' ' + (draft.currency || 'USD'), '']);
     if (it.example) flags.push(['Example', '']);
     if (it.pinned) flags.push(['Top', '']);
     if (it.hidden) flags.push(['Hidden', '']);
@@ -526,6 +549,7 @@ function openItem(it){
   $('iTags').value = it.tags.join(', ');
   $('iKofi').value = it.kofi;
   $('iWorkshop').value = it.workshop;
+  $('iCost').value = it.cost || '';
   $('iPrice').value = it.price || '';
   $('iPinned').checked = !!it.pinned;
   $('iHidden').checked = !!it.hidden;
@@ -557,6 +581,7 @@ bindI('iDesc', 'description');
 bindI('iKofi', 'kofi', kofiHint);
 bindI('iWorkshop', 'workshop');
 bindI('iPrice', 'price');
+bindI('iCost', 'cost', kofiHint);
 $('iCat').addEventListener('change', e => { cur.category = e.target.value; changed(); });
 $('iDate').addEventListener('input', e => { cur.date = e.target.value; changed(); });
 $('iTags').addEventListener('input', e => { cur.tags = e.target.value.split(',').map(s => s.trim()).filter(Boolean); changed(); });
@@ -569,7 +594,14 @@ $('iHidden').addEventListener('change', e => { cur.hidden = e.target.checked; ch
 function kofiHint(){
   const own = (cur.kofi || '').trim(), main = (draft.kofi || '').trim();
   const h = $('kofiHint');
-  if (own && !/ko-fi\.com/i.test(own)) { h.textContent = 'That doesn\'t look like a Ko-fi link, but it will still work as the download button.'; h.className = 'hint warn'; }
+  const cost = toCost(cur.cost), paid = cost > 0, ch = $('costHint');
+  ch.className = 'hint' + (isNaN(cost) ? ' warn' : ''); ch.style.marginTop = '-6px';
+  ch.textContent = isNaN(cost) ? 'That isn\'t a price, so you can\'t publish yet. Type a number, like 4.99.'
+    : paid ? 'Shows as ' + cost + ' ' + (draft.currency || 'USD') + '. Set the same price on the Ko-fi item: Ko-fi is what charges people.'
+    : 'Free. Type a number, like 4.99, to sell it.';
+  $('iPrice').placeholder = paid ? 'Includes free updates' : 'Free · tips are optional';
+  if (paid && !own) { h.textContent = 'Add this item\'s own Ko-fi link. Until then the page says "Coming soon" instead of Buy.'; h.className = 'hint warn'; }
+  else if (own && !/ko-fi\.com/i.test(own)) { h.textContent = 'That doesn\'t look like a Ko-fi link, but it will still work as the download button.'; h.className = 'hint warn'; }
   else if (!own && !main) { h.textContent = 'No Ko-fi link yet. Add one here, or add your main Ko-fi link under Page.'; h.className = 'hint warn'; }
   else { h.textContent = 'On Ko-fi, open the item, tap Share and copy the link. Leave it empty to use your main Ko-fi link.'; h.className = 'hint'; }
   h.style.marginTop = '-6px';
@@ -732,6 +764,9 @@ $('saveBtn').addEventListener('click', publish);
 async function publish(){
   if (busy || !isDirty()) return;
   if (cur) closeItem();
+  // never let a mistyped price turn something for sale into a free download
+  const bad = draft.items.find(it => isNaN(toCost(it.cost)));
+  if (bad) { openItem(bad); $('iCost').focus(); setStatus('Not published: fix the price first', 'bad'); return; }
   busy = true; $('saveBtn').disabled = true;
   try {
     const out = cleaned(draft);

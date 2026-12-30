@@ -12,9 +12,9 @@ if (!window.VAULT_ROOT && !/[?&]preview\b/.test(location.search) && /(^|\.)l4rxi
 <!-- Your items live in items.json (same folder). Add pictures to the media/ folder.
      Your name, photo, background and accent color come from ../config.json (the bio editor). -->
 <title>ThemeVault</title>
-<meta name="description" content="Free Rockbox themes, Wallpaper Engine wallpapers and Rainmeter widgets">
+<meta name="description" content="Rockbox themes, Wallpaper Engine wallpapers and Rainmeter widgets by Larroldxii.">
 <meta property="og:title" content="ThemeVault">
-<meta property="og:description" content="Free Rockbox themes, Wallpaper Engine wallpapers and Rainmeter widgets">
+<meta property="og:description" content="Rockbox themes, Wallpaper Engine wallpapers and Rainmeter widgets by Larroldxii.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#07070b">
 <link rel="icon" id="favicon" href="data:,">
@@ -42,7 +42,7 @@ svg{display:block}
 
 /* ---------- top bar ---------- */
 .top{position:sticky;top:0;z-index:20}
-/* the top bar (back arrow, name, search button) is hidden; the search row still appears when a tag is tapped */
+/* the top bar (back arrow, name) is hidden; the search row appears when Search or a tag is tapped */
 .top > .wrap:first-child{display:none}
 .top:has(#searchRow:not([hidden])){background:rgba(7,7,11,.82);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line)}
 .top .search{padding-top:12px}
@@ -78,7 +78,7 @@ svg{display:block}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 16px;border-radius:11px;
-  border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);font:650 14px/1 inherit;font-family:inherit;
+  border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);font-size:14px;font-weight:650;line-height:1;font-family:inherit;
   text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .15s ease,background .15s ease,border-color .15s ease}
 .btn:hover,.btn:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);outline:none}
 .btn:active{transform:scale(.98)}
@@ -97,7 +97,8 @@ svg{display:block}
 .tab.on{color:var(--text);border-color:var(--accent)}
 .tab .n{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--muted)}
 .tab.on .n{background:rgba(255,255,255,.16);color:var(--text)}
-.sort{flex:none;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#101017;color:var(--text);font:600 13px inherit;font-family:inherit;cursor:pointer}
+.sort{flex:none;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#101017;color:var(--text);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+.bar .iconbtn{width:34px;height:34px}
 .catintro{color:var(--muted);font-size:14px;line-height:1.5;margin:14px 0 0;max-width:720px}
 .catintro:empty{display:none}
 
@@ -115,11 +116,12 @@ svg{display:block}
 .ov .tt{font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov .cc{font-size:11.5px;color:rgba(255,255,255,.72);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (hover:hover) and (pointer:fine){
-  .ov{opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease}
-  .tile:hover .ov,.tile:focus-visible .ov{opacity:1;transform:none}
+  .ov .cc{max-height:0;opacity:0;transition:max-height .2s ease,opacity .2s ease}
+  .tile:hover .cc,.tile:focus-visible .cc{max-height:1.5em;opacity:1}
 }
 .badge{position:absolute;top:8px;left:8px;z-index:2;display:flex;gap:5px}
 .badge span{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff}
+.cost{position:absolute;top:8px;right:8px;z-index:2;font-size:12.5px;font-weight:800;line-height:1;padding:6px 8px;border-radius:7px;background:var(--accent);color:var(--on-accent);box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .badge .vid{display:flex;align-items:center;gap:4px}
 .badge svg{width:10px;height:10px}
 
@@ -159,6 +161,9 @@ svg{display:block}
 .by img,.by .ini{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#14141c;display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--text)}
 .by b{color:var(--text);font-weight:650}
 .dl{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.dl .amount{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1;margin-bottom:6px}
+.dl .terms{font-size:12.5px;line-height:1.5;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.btn[aria-disabled="true"]{opacity:.55;cursor:default;box-shadow:none}
 .dl .note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:2px}
 .row2{display:flex;gap:8px}
 .row2 .btn{flex:1}
@@ -212,7 +217,10 @@ footer a:hover{color:var(--text)}
   .pinfo h1{font-size:22px}
   .pactions{width:100%}
   .pactions .btn{flex:1;height:40px;padding:0 10px}
-  .bar{margin-top:16px;gap:8px}
+  .bar{margin-top:16px;gap:6px;flex-wrap:wrap}
+  .tabs{flex-basis:100%}
+  .bar .iconbtn{margin-left:auto}
+  .bar{padding-bottom:8px}
   .tab{padding:11px 9px 12px;font-size:13.5px}
   .gallery{gap:4px}
   .tile{border-radius:6px}
@@ -235,9 +243,6 @@ footer a:hover{color:var(--text)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     </a>
     <a class="brand" href="#/" id="brand"><span class="ini"></span><b></b><span>· ThemeVault</span></a>
-    <button class="iconbtn" id="searchBtn" aria-label="Search" aria-pressed="false" aria-controls="searchRow">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    </button>
   </div>
   <div class="wrap search" id="searchRow" hidden>
     <input id="q" type="search" placeholder="Search themes, wallpapers, widgets…" autocomplete="off" aria-label="Search">
@@ -260,6 +265,14 @@ footer a:hover{color:var(--text)}
 
     <div class="bar">
       <nav class="tabs" id="tabs" aria-label="Categories"></nav>
+      <button class="iconbtn" id="searchBtn" aria-label="Search" aria-pressed="false" aria-controls="searchRow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <select class="sort" id="priceSel" aria-label="Price" hidden>
+        <option value="all">Any price</option>
+        <option value="free">Free</option>
+        <option value="paid">Paid</option>
+      </select>
       <select class="sort" id="sort" aria-label="Sort">
         <option value="new">Newest</option>
         <option value="old">Oldest</option>
@@ -356,7 +369,7 @@ const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const seen = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
   for (const e of entries) { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }
 }, { threshold: 0.5 }) : null;
-let view = { cat: 'all', q: '', sort: 'new' }, galleryScroll = 0, current = null, mediaIdx = 0;
+let view = { cat: 'all', q: '', sort: 'new', price: 'all' }, galleryScroll = 0, lbOpener = null, current = null, mediaIdx = 0;
 
 /* ---------- helpers ---------- */
 function parseDate(s){
@@ -406,10 +419,22 @@ function mediaEl(src, { thumb = false, controls = false } = {}){
   i.addEventListener('load', () => { if (i.naturalWidth && i.naturalWidth <= 480) i.classList.add('px'); });
   return i;
 }
-function kofiLink(it){
-  const u = (it.kofi || DATA.kofi || '').trim();
+/* ---------- prices ---------- */
+// "cost" is a number in items.json, like 3 or 4.99. Empty or 0 means free.
+const isPaid = it => +it.cost > 0;
+function money(n){
+  const cur = DATA.currency || 'USD', whole = Number.isInteger(+n);
+  try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, minimumFractionDigits: whole ? 0 : undefined, maximumFractionDigits: whole ? 0 : undefined }).format(+n); }
+  catch { return n + ' ' + cur; }
+}
+// Something for sale only gets a Buy button when it has its own link: the main Ko-fi page
+// is a tip page, so a buyer sent there could pay without getting the file.
+function getLink(it){
+  const own = String(it.kofi || '').trim();
+  const u = isWeb(own) || isPaid(it) ? own : String(DATA.kofi || '').trim();
   return isWeb(u) ? u : '';
 }
+const isKofi = u => { try { return /(^|\.)ko-fi\.com$/i.test(new URL(u).hostname); } catch { return false; } };
 
 /* ---------- tiles ---------- */
 function tile(it, idx){
@@ -441,10 +466,12 @@ function tile(it, idx){
   if (it.example) badges.appendChild(el('span', '', 'Example'));
   if (badges.children.length) a.appendChild(badges);
 
+  if (isPaid(it)) a.appendChild(el('span', 'cost', money(it.cost)));
+
   const ov = el('div', 'ov');
   ov.append(el('span', 'tt', it.title || 'Untitled'), el('span', 'cc', catOf(it.category).name));
   a.appendChild(ov);
-  a.setAttribute('aria-label', (it.title || 'Untitled') + ', ' + catOf(it.category).name);
+  a.setAttribute('aria-label', (it.title || 'Untitled') + ', ' + catOf(it.category).name + (isPaid(it) ? ', ' + money(it.cost) : ''));
   return a;
 }
 
@@ -454,6 +481,7 @@ function filtered(){
   let list = ITEMS.filter(it => view.cat === 'all' || it.category === view.cat);
   if (q) list = list.filter(it => [it.title, it.summary, it.description, catOf(it.category).name, ...(it.tags || [])]
     .join(' ').toLowerCase().includes(q));
+  if (view.price !== 'all') list = list.filter(it => isPaid(it) === (view.price === 'paid'));
   const t = it => (it._date ? it._date.getTime() : 0);
   if (view.sort === 'az') list.sort((a, b) => String(a.title).localeCompare(String(b.title)));
   else if (view.sort === 'old') list.sort((a, b) => t(a) - t(b));
@@ -481,8 +509,9 @@ function drawGallery(){
   const list = filtered();
   if (!list.length) {
     const e = el('div', 'empty');
-    e.append(el('b', '', view.q ? 'Nothing found' : 'Nothing here yet'),
-             view.q ? 'Try another word, or clear the search.' : 'New stuff is on the way. Check back soon.');
+    const narrowed = view.q || view.price !== 'all';
+    e.append(el('b', '', narrowed ? 'Nothing found' : 'Nothing here yet'),
+             view.q ? 'Try another word, or clear the search.' : narrowed ? 'Try another price or category.' : 'New stuff is on the way. Check back soon.');
     g.appendChild(e);
     return;
   }
@@ -496,6 +525,7 @@ function showMedia(i){
   const stage = $('stage'); stage.replaceChildren();
   if (m.length) {
     const node = mediaEl(m[mediaIdx]);
+    if (node.tagName === 'IMG') node.alt = (it.title || 'Untitled') + ', picture ' + (mediaIdx + 1);
     if (node.tagName === 'IMG') node.onerror = () => node.replaceWith(phBox());
     stage.appendChild(node);
     const z = el('span', 'zoom'); z.innerHTML = ICON.zoom; stage.appendChild(z);
@@ -532,11 +562,17 @@ function drawDetail(it){
 
   // buttons
   const dl = $('dl'); dl.replaceChildren();
-  const k = kofiLink(it);
-  const main = el('a', 'btn primary big');
-  main.innerHTML = ICON.kofi; main.append(it.button || 'Download on Ko-fi');
-  if (k) { main.href = k; main.target = '_blank'; main.rel = 'noopener'; }
-  else { main.href = '#'; main.addEventListener('click', e => { e.preventDefault(); toast('Download link coming soon'); }); }
+  const k = getLink(it), paid = isPaid(it), onKofi = isKofi(k);
+  if (paid) dl.appendChild(el('span', 'amount', money(it.cost)));
+  const main = el(k ? 'a' : 'button', 'btn primary big');
+  if (k) {
+    main.innerHTML = onKofi ? ICON.kofi : paid ? ICON.shop : ICON.other;
+    main.append(it.button || (paid ? 'Buy' : 'Download') + (onKofi ? ' on Ko-fi' : ''));
+    main.href = k; main.target = '_blank'; main.rel = 'noopener';
+  } else {
+    main.type = 'button'; main.setAttribute('aria-disabled', 'true');
+    main.append(paid ? 'Coming soon' : 'Download coming soon');
+  }
   dl.appendChild(main);
   const row = el('div', 'row2');
   if (isWeb(it.workshop)) {
@@ -552,7 +588,9 @@ function drawDetail(it){
   sh.addEventListener('click', share);
   row.appendChild(sh);
   dl.appendChild(row);
-  dl.appendChild(el('span', 'note', it.price || 'Free · tips are optional'));
+  const note = it.price || (paid ? '' : 'Free · tips are optional');
+  if (note) dl.appendChild(el('span', 'note', note));
+  if (paid && DATA.terms) dl.appendChild(el('p', 'terms', DATA.terms));
 
   $('ddesc').textContent = it.description || it.summary || '';
 
@@ -588,6 +626,7 @@ async function share(){
 /* ---------- lightbox ---------- */
 function openLB(i){
   if (!current || !media(current).length) return;
+  lbOpener = document.activeElement;
   mediaIdx = i; drawLB(); $('lb').hidden = false; document.body.style.overflow = 'hidden'; $('lbX').focus();
 }
 function drawLB(){
@@ -598,7 +637,7 @@ function drawLB(){
   $('lbC').hidden = $('lbP').hidden = $('lbN').hidden = m.length < 2;
 }
 function stepLB(d){ const n = media(current).length; mediaIdx = (mediaIdx + d + n) % n; drawLB(); showMedia(mediaIdx); }
-function closeLB(){ $('lb').hidden = true; $('lbMedia').replaceChildren(); document.body.style.overflow = ''; }
+function closeLB(){ $('lb').hidden = true; $('lbMedia').replaceChildren(); document.body.style.overflow = ''; if (lbOpener) lbOpener.focus({ preventScroll: true }); }
 $('stage').addEventListener('click', () => openLB(mediaIdx));
 $('stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLB(mediaIdx); } });
 $('lbX').addEventListener('click', closeLB);
@@ -623,18 +662,25 @@ $('searchBtn').addEventListener('click', () => {
   const open = $('searchRow').hidden;
   $('searchRow').hidden = !open; $('searchBtn').setAttribute('aria-pressed', String(open));
   if (open) { if ($('home').hidden) location.hash = '#/'; $('q').focus(); }
-  else if (view.q) { view.q = ''; $('q').value = ''; drawGallery(); }
+  else if (view.q) {
+    view.q = ''; $('q').value = '';
+    if (/^#\/?search\//.test(location.hash)) history.replaceState(null, '', '#/');
+    drawGallery();
+  }
 });
 $('q').addEventListener('input', () => {
   view.q = $('q').value;
   if ($('home').hidden) { location.hash = '#/'; return; }
   drawGallery();
 });
+$('priceSel').addEventListener('change', () => { view.price = $('priceSel').value; drawGallery(); });
 $('sort').addEventListener('change', () => { view.sort = $('sort').value; drawGallery(); });
 
 /* ---------- pages ---------- */
 function route(){
-  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  let h = location.hash.replace(/^#\/?/, '');
+  try { h = decodeURIComponent(h); } catch {}
+  if (!$('lb').hidden) closeLB();   // the phone's Back button leaves the full-size view too
   const [kind, ...rest] = h.split('/'); const arg = rest.join('/');
   if (kind === 'item') {
     const it = ITEMS.find(x => String(x.id) === arg);
@@ -691,6 +737,11 @@ function setup(){
   av.style.setProperty('--ring-w', Math.max(0, Math.min(8, +ring.width || 0)) + 'px');
   av.style.setProperty('--ring-bg', ring.style === 'gradient' ? `conic-gradient(${cols[0]},${cols[1]},${cols[2]},${cols[0]})` : cols[0]);
 
+  // the price filter only shows when there are both free and paid uploads
+  const paidN = ITEMS.filter(isPaid).length;
+  $('priceSel').hidden = !paidN || paidN === ITEMS.length;
+  if ($('priceSel').hidden) view.price = $('priceSel').value = 'all';
+
   const st = $('stats'); st.replaceChildren();
   const s1 = el('span'); s1.append(el('b', '', String(ITEMS.length)), ITEMS.length === 1 ? ' upload' : ' uploads');
   const s2 = el('span'); s2.append(el('b', '', String(CATS.length)), CATS.length === 1 ? ' category' : ' categories');
@@ -714,10 +765,13 @@ function setup(){
 function start(bio, data){
   BIO = bio || {};
   DATA = Object.assign({ categories: [], items: [] }, data || {});
+  if (!/^[A-Z]{3}$/.test(DATA.currency || '')) DATA.currency = 'USD';
   CATS = (Array.isArray(DATA.categories) ? DATA.categories : []).filter(c => c && c.id)
     .map(c => ({ id: String(c.id), name: c.name || c.id, about: c.about || '' }));
   ITEMS = (Array.isArray(DATA.items) ? DATA.items : []).filter(it => it && it.id && it.hidden !== true)
     .map(it => Object.assign({}, it, { id: String(it.id), _date: parseDate(it.date) }));
+  // the example items step aside as soon as there is one real upload
+  if (ITEMS.some(it => !it.example)) ITEMS = ITEMS.filter(it => !it.example);
   // an item in a category that isn't listed still shows, under "Other"
   if (ITEMS.some(it => !CATS.some(c => c.id === it.category)) && !CATS.some(c => c.id === 'other'))
     CATS.push({ id: 'other', name: 'Other', about: '' });
