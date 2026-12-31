@@ -162,6 +162,52 @@
       },
       "kofi": "",
       "workshop": ""
+    },
+    {
+      "id": "audio-visualizer-pulsar-joy",
+      "title": "Audio Visualizer - Pulsar Joy",
+      "category": "wallpaper",
+      "date": "2026-11-03",
+      "summary": "Stacked-line audio visualizer in the style of Plexamp's Pulsar Joy.",
+      "description": "Stacked-line audio visualizer in the style of Plexamp's Pulsar Joy. Reacts to any audio playing on the PC.",
+      "images": [
+        "media/audio-visualizer-pulsar-joy-1.jpg"
+      ],
+      "tags": [
+        "audio responsive",
+        "customizable",
+        "music"
+      ],
+      "details": {
+        "Type": "Web",
+        "Resolution": "Dynamic",
+        "Audio reactive": "Yes",
+        "Size": "631 KB"
+      },
+      "kofi": "",
+      "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3833082146"
+    },
+    {
+      "id": "lain-blue",
+      "title": "Lain Blue",
+      "category": "wallpaper",
+      "date": "2026-07-04",
+      "summary": "For ultrawide monitors or multi-monitor setups.",
+      "description": "For ultrawide monitors or multi-monitor setups.",
+      "images": [
+        "media/lain-blue-1.jpg"
+      ],
+      "tags": [
+        "anime",
+        "ultrawide",
+        "multi-monitor"
+      ],
+      "details": {
+        "Type": "Scene",
+        "Size": "22.5 MB"
+      },
+      "kofi": "",
+      "workshop": "https://steamcommunity.com/sharedfiles/filedetails/?id=3757678204"
     }
   ],
   "updated": "2026-12-06T00:57:08.387Z"

@@ -603,7 +603,7 @@ function kofiHint(){
   if (paid && !own) { h.textContent = 'Add this item\'s own Ko-fi link. Until then the page says "Coming soon" instead of Buy.'; h.className = 'hint warn'; }
   else if (own && !/ko-fi\.com/i.test(own)) { h.textContent = 'That doesn\'t look like a Ko-fi link, but it will still work as the download button.'; h.className = 'hint warn'; }
   else if (!own && !main) { h.textContent = 'No Ko-fi link yet. Add one here, or add your main Ko-fi link under Page.'; h.className = 'hint warn'; }
-  else { h.textContent = 'On Ko-fi, open the item, tap Share and copy the link. Leave it empty to use your main Ko-fi link.'; h.className = 'hint'; }
+  else { h.textContent = 'On Ko-fi, open the item, tap Share and copy the link. Leave it empty to use the Steam Workshop link below, or your main Ko-fi link.'; h.className = 'hint'; }
   h.style.marginTop = '-6px';
 }
 $('deleteItem').addEventListener('click', () => {

@@ -429,9 +429,11 @@ function money(n){
 }
 // Something for sale only gets a Buy button when it has its own link: the main Ko-fi page
 // is a tip page, so a buyer sent there could pay without getting the file.
+const onSteam = it => !isPaid(it) && !isWeb(String(it.kofi || '').trim()) && isWeb(it.workshop);
 function getLink(it){
   const own = String(it.kofi || '').trim();
-  const u = isWeb(own) || isPaid(it) ? own : String(DATA.kofi || '').trim();
+  // free wallpapers that only live on the Steam Workshop: the main button goes there
+  const u = isWeb(own) || isPaid(it) ? own : onSteam(it) ? it.workshop.trim() : String(DATA.kofi || '').trim();
   return isWeb(u) ? u : '';
 }
 const isKofi = u => { try { return /(^|\.)ko-fi\.com$/i.test(new URL(u).hostname); } catch { return false; } };
@@ -562,12 +564,12 @@ function drawDetail(it){
 
   // buttons
   const dl = $('dl'); dl.replaceChildren();
-  const k = getLink(it), paid = isPaid(it), onKofi = isKofi(k);
+  const k = getLink(it), paid = isPaid(it), onKofi = isKofi(k), steam = onSteam(it);
   if (paid) dl.appendChild(el('span', 'amount', money(it.cost)));
   const main = el(k ? 'a' : 'button', 'btn primary big');
   if (k) {
-    main.innerHTML = onKofi ? ICON.kofi : paid ? ICON.shop : ICON.other;
-    main.append(it.button || (paid ? 'Buy' : 'Download') + (onKofi ? ' on Ko-fi' : ''));
+    main.innerHTML = steam ? ICON.steam : onKofi ? ICON.kofi : paid ? ICON.shop : ICON.other;
+    main.append(it.button || (steam ? 'Get it on Steam' : paid ? 'Buy' : 'Download') + (onKofi ? ' on Ko-fi' : ''));
     main.href = k; main.target = '_blank'; main.rel = 'noopener';
   } else {
     main.type = 'button'; main.setAttribute('aria-disabled', 'true');
@@ -575,7 +577,7 @@ function drawDetail(it){
   }
   dl.appendChild(main);
   const row = el('div', 'row2');
-  if (isWeb(it.workshop)) {
+  if (isWeb(it.workshop) && !steam) {
     const w = el('a', 'btn'); w.innerHTML = ICON.steam; w.append('Steam Workshop');
     w.href = it.workshop.trim(); w.target = '_blank'; w.rel = 'noopener'; row.appendChild(w);
   }
